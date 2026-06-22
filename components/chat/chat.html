@@ -1,1221 +1,725 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>ADK / Chat — Component Draft</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chat Components | GE Astronaut Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-
-    /* ==========================================================
-       SEMANTIC LAYER — Light Mode (ADK)
-       Source: Figma ADS file yck1tcUXgdQ5aYX6iUAwrO
-       SHARED SEMANTIC collection, ADK mode
-    ========================================================== */
     :root {
-      /* Surface */
-      --color-surface-page:             #f2f2f2;
-      --color-surface-default:          #ffffff;
-      --color-surface-subtle:           #fafafa;
-      --color-surface-disabled:         #f2f2f2;
-
-      /* Text */
-      --color-text-default:             #3f3e3d;   /* ADK 80 */
-      --color-text-subtle:              #6f6e6d;   /* ADK 60 */
-      --color-text-disabled:            #cfcece;   /* ADK 30 */
-      --color-text-placeholder:         #cfcece;
-      --color-text-inverse:             #ffffff;
-
-      /* Border */
-      --color-border-default:           #e7e6e6;   /* ADK 20 */
-      --color-border-subtle:            #fafafa;
-      --color-border-emphasis:          #575655;   /* ADK 70 */
-      --color-border-focus:             #1a88b7;   /* ADK Inline Link */
-
-      /* Theme scale — ADK */
-      --color-theme-10:                 #f2f2f2;
-      --color-theme-20:                 #e7e6e6;
-      --color-theme-30:                 #cfcece;
-      --color-theme-40:                 #b7b6b6;
-      --color-theme-50:                 #878686;
-      --color-theme-60:                 #6f6e6d;
-      --color-theme-70:                 #575655;
-      --color-theme-80:                 #3f3e3d;
-
-      /* Brand */
-      --color-brand-default:            #fcd515;
-      --color-brand-hover:              #fbe67e;
-      --color-brand-on-brand:           #3f3e3d;
-
-      /* Inline links */
-      --color-inline-link:              #1a88b7;
-      --color-inline-link-hover:        #009ec0;
+      --vp-c-bg:             #ffffff;
+      --vp-c-bg-alt:         #f6f6f7;
+      --vp-c-bg-soft:        #f6f6f7;
+      --vp-c-text-1:         #3c3c43;
+      --vp-c-text-2:         #67676c;
+      --vp-c-text-3:         #9b9ba4;
+      --vp-c-divider:        #e2e2e3;
+      --vp-c-border:         #c2c2c4;
+      --vp-c-brand-1:        #3451b2;
+      --vp-c-brand-2:        #3a5ccc;
+      --vp-c-red-1:          #b8272c;
+      --vp-code-bg:          rgba(125,125,128,.12);
+      --vp-code-color:       #476582;
+      --vp-code-block-bg:    #f9f9f9;
+      --vp-font-family-base: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --vp-font-family-mono: ui-monospace, "Menlo", "Monaco", "Consolas", "Courier New", monospace;
     }
 
-    /* ==========================================================
-       CHAT COMPONENT VARIABLES
-       Tier 2 exception — bubble surfaces, avatar, and border
-       treatments have no direct SHARED SEMANTIC equivalent.
-       All vars reference semantic tokens in :root.
-       Raw hex only in html[data-theme="dark"] for cascade breaks.
-       Naming: --chat-[element]-[property]-[state]
-       Figma path: Chat/[Element]/[State] in COMPONENTS collection
-    ========================================================== */
-    :root {
-      /* Container */
-      --chat-bg:                         var(--color-surface-default);
-      --chat-border:                     var(--color-border-default);
-
-      /* Message list */
-      --chat-messagelist-bg:             var(--color-surface-default);
-
-      /* Received bubble (alignment-start / other user) */
-      --chat-bubble-received-bg:         var(--color-theme-10);          /* Chat/Bubble/Received/Default → ADK 10 → #f2f2f2 */
-      --chat-bubble-received-text:       var(--color-text-default);      /* Chat/Bubble/Received/Text → ADK 80 → #3f3e3d */
-
-      /* Sent bubble (alignment-end / current user) */
-      --chat-bubble-sent-bg:             var(--color-brand-default);     /* Chat/Bubble/Sent/Default → Brand 100 → #fcd515 */
-      --chat-bubble-sent-text:           var(--color-theme-80);          /* Chat/Bubble/Sent/Text → ADK 80 → #3f3e3d */
-
-      /* Message metadata */
-      --chat-avatar-bg:                  var(--color-theme-30);          /* Chat/Avatar/Default → ADK 30 → #cfcece */
-      --chat-avatar-text:                var(--color-text-default);
-      --chat-username-text:              var(--color-text-subtle);       /* Text/Subtle (SHARED SEMANTIC) */
-      --chat-timestamp-text:             var(--color-text-subtle);
-
-      /* Day header */
-      --chat-dayheader-text:             var(--color-text-subtle);       /* Text/Subtle (SHARED SEMANTIC) */
-      --chat-dayheader-line:             var(--color-border-default);
-
-      /* Message box */
-      --chat-messagebox-bg:              var(--color-surface-default);
-      --chat-messagebox-border:          var(--color-theme-30);          /* Chat/MessageBox/Border → ADK 30 → #cfcece */
-      --chat-input-border:               var(--color-theme-30);
-      --chat-input-border-focus:         var(--color-border-focus);      /* Border/Focus (SHARED SEMANTIC) → #1a88b7 */
-      --chat-input-text:                 var(--color-text-default);
-      --chat-input-placeholder:          var(--color-text-subtle);
-      --chat-focus-ring:                 var(--color-border-focus);      /* Border/Focus (SHARED SEMANTIC) → #1a88b7 */
-
-      /* Send button */
-      --chat-send-bg:                    var(--color-brand-default);     /* Chat/SendButton/Default → Brand 100 → #fcd515 */
-      --chat-send-bg-hover:              var(--color-brand-hover);       /* Chat/SendButton/Hover → Brand 40 → #fbe67e */
-      --chat-send-icon:                  var(--color-theme-80);          /* Chat/SendButton/Icon → ADK 80 → #3f3e3d */
-
-      /* Empty state */
-      --chat-empty-icon:                 var(--color-text-disabled);     /* Text/Disabled (SHARED SEMANTIC) → #cfcece */
-      --chat-empty-text:                 var(--color-text-subtle);       /* Text/Subtle (SHARED SEMANTIC) → #6f6e6d */
-
-      /* Disabled */
-      --chat-disabled-input-bg:          var(--color-theme-10);
-      --chat-disabled-input-text:        var(--color-text-disabled);
-      --chat-disabled-send-bg:           var(--color-border-default);
-      --chat-disabled-send-icon:         var(--color-text-disabled);
-    }
-
-    /* ==========================================================
-       DARK MODE — TDK
-       Semantic overrides + component vars that don't cascade.
-       † = explicit override (does not cascade from semantic layer)
-    ========================================================== */
-    html[data-theme="dark"] {
-      /* Surface */
-      --color-surface-page:             #202026;
-      --color-surface-default:          #31313b;
-      --color-surface-subtle:           #24242b;
-      --color-surface-disabled:         #3c3c44;
-
-      /* Text */
-      --color-text-default:             #d4d4d5;
-      --color-text-subtle:              #a9a9ac;
-      --color-text-disabled:            #50505d;
-      --color-text-placeholder:         #50505d;
-      --color-text-inverse:             #31313b;
-
-      /* Border */
-      --color-border-default:           #3c3c44;
-      --color-border-subtle:            #31313b;
-      --color-border-emphasis:          #bcbcbe;
-      --color-border-focus:             #7c79ff;
-
-      /* Theme scale — TDK */
-      --color-theme-10:                 #24242b;
-      --color-theme-20:                 #292930;
-      --color-theme-30:                 #31313b;
-      --color-theme-40:                 #3c3c44;
-      --color-theme-50:                 #50505d;
-      --color-theme-60:                 #a9a9ac;
-      --color-theme-70:                 #bcbcbe;
-      --color-theme-80:                 #d4d4d5;
-
-      /* Brand */
-      --color-brand-default:            #ffd14a;
-      --color-brand-hover:              #fceb98;
-
-      /* Inline links */
-      --color-inline-link:              #7c79ff;
-      --color-inline-link-hover:        #534ffd;
-
-      /* Chat — explicit overrides (cascade failures in TDK) */
-
-      /* Sent bubble text: fixed dark on yellow, not TDK 80 (#d4d4d5) */
-      --chat-bubble-sent-text:          #3f3e3d;                         /* † ADK 80 — contrast on #ffd14a */
-
-      /* Avatar: theme-30 = #31313b = surface-default in TDK → invisible */
-      --chat-avatar-bg:                 #3c3c44;                         /* † TDK 40 */
-
-      /* Message box borders: theme-30 = #31313b = surface-default in TDK → invisible */
-      --chat-messagebox-border:         #3c3c44;                         /* † TDK 40 */
-      --chat-input-border:              #3c3c44;                         /* † TDK 40 */
-      --chat-input-border-focus:        #7c79ff;                         /* † TDK Inline Link */
-
-      /* Focus ring */
-      --chat-focus-ring:                #7c79ff;                         /* † TDK Inline Link */
-
-      /* Send icon: fixed dark on yellow */
-      --chat-send-icon:                 #3f3e3d;                         /* † ADK 80 — contrast on #ffd14a */
-    }
-
-    html[data-theme="dark"] body {
-      background: #202026;  /* explicit — matches --color-surface-page TDK */
-    }
-
-    /* ==========================================================
-       BASE / RESET
-    ========================================================== */
-    *, *::before, *::after { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
-      margin: 0;
-      padding: 40px 24px;
-      background: var(--color-surface-page);
-      font-family: 'Inter', Arial, sans-serif;
-      color: var(--color-text-default);
+      font-family: var(--vp-font-family-base);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--vp-c-text-1);
+      background-color: var(--vp-c-bg);
+      line-height: 24px;
     }
 
-    .page-wrap { max-width: 860px; margin: 0 auto; }
-
-    h1 {
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 18px;
-      font-weight: 600;
-      margin: 0 0 4px;
-      color: var(--color-text-default);
+    .page-wrap {
+      max-width: 752px;
+      margin: 0 auto;
+      padding: 48px 24px 96px;
     }
 
-    .page-subtitle {
-      font-family: 'Inter', Arial, sans-serif;
-      font-size: 12px;
-      color: var(--color-text-subtle);
-      margin: 0 0 48px;
+    .vp-doc h1 {
+      font-size: 28px; font-weight: 700; line-height: 40px;
+      letter-spacing: -0.02em; margin-bottom: 8px; color: var(--vp-c-text-1);
+    }
+    .vp-doc h2 {
+      font-size: 22px; font-weight: 600; line-height: 32px;
+      letter-spacing: -0.01em; margin: 48px 0 16px; padding-top: 24px;
+      border-top: 1px solid var(--vp-c-divider); color: var(--vp-c-text-1);
+    }
+    .vp-doc h3 {
+      font-size: 18px; font-weight: 600; line-height: 28px;
+      letter-spacing: -0.01em; margin: 32px 0 8px; color: var(--vp-c-text-1);
+    }
+    .vp-doc h4 {
+      font-size: 16px; font-weight: 600; margin: 24px 0 8px; color: var(--vp-c-text-1);
+    }
+    .vp-doc p { margin: 16px 0; line-height: 28px; color: var(--vp-c-text-1); }
+    .vp-doc a {
+      color: var(--vp-c-brand-1); font-weight: 500;
+      text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s;
+    }
+    .vp-doc a:hover { color: var(--vp-c-brand-2); }
+    .vp-doc ul, .vp-doc ol { padding-left: 24px; margin: 12px 0; line-height: 28px; }
+    .vp-doc li { margin: 4px 0; color: var(--vp-c-text-1); }
+    .vp-doc li > ul { margin: 4px 0; }
+
+    .vp-doc code {
+      font-family: var(--vp-font-family-mono); font-size: 0.875em;
+      color: var(--vp-code-color); background-color: var(--vp-code-bg);
+      border-radius: 4px; padding: 3px 6px;
     }
 
-    .state-group {
-      background: var(--color-surface-default);
-      padding: 32px;
-      margin-bottom: 24px;
-      border: 1px solid var(--color-border-default);
+    .vp-doc pre {
+      font-family: var(--vp-font-family-mono); background: var(--vp-code-block-bg);
+      border: 1px solid var(--vp-c-divider); border-radius: 8px;
+      padding: 16px 20px; overflow-x: auto; font-size: 13px; line-height: 1.7; margin: 16px 0;
+    }
+    .vp-doc pre code { background: none; padding: 0; font-size: inherit; color: var(--vp-c-text-1); }
+
+    .vp-doc .table-wrap { overflow-x: auto; margin: 20px 0; }
+    .vp-doc table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .vp-doc thead tr { background: var(--vp-c-bg-soft); border-bottom: 1px solid var(--vp-c-divider); }
+    .vp-doc th {
+      text-align: left; font-size: 13px; font-weight: 600; color: var(--vp-c-text-2);
+      padding: 10px 16px; border: 1px solid var(--vp-c-divider); white-space: nowrap;
+    }
+    .vp-doc td {
+      padding: 10px 16px; border: 1px solid var(--vp-c-divider);
+      color: var(--vp-c-text-1); vertical-align: top; line-height: 22px;
+    }
+    .vp-doc tbody tr:nth-child(even) { background: var(--vp-c-bg-alt); }
+
+    .custom-block {
+      margin: 20px 0; border-radius: 8px; padding: 14px 18px 14px 16px;
+      border-left: 4px solid transparent; font-size: 14px; line-height: 24px;
+    }
+    .custom-block.tip     { border-left-color: var(--vp-c-brand-1); background: rgba(52,81,178,0.05); }
+    .custom-block.warning { border-left-color: #e7c000; background: rgba(231,192,0,0.07); }
+    .custom-block.danger  { border-left-color: var(--vp-c-red-1); background: rgba(184,39,44,0.06); }
+    .custom-block-title { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .custom-block.tip     .custom-block-title { color: var(--vp-c-brand-1); }
+    .custom-block.warning .custom-block-title { color: #9a7600; }
+    .custom-block.danger  .custom-block-title { color: var(--vp-c-red-1); }
+
+    .vp-doc .checklist { list-style: none; padding-left: 0; }
+    .vp-doc .checklist li { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; }
+    .vp-doc .checklist li.do::before   { content: "✅"; flex-shrink: 0; margin-top: 2px; }
+    .vp-doc .checklist li.dont::before { content: "❌"; flex-shrink: 0; margin-top: 2px; }
+
+    .color-swatch {
+      display: inline-block; width: 12px; height: 12px; border-radius: 2px;
+      border: 1px solid var(--vp-c-border); margin-right: 5px; vertical-align: middle;
     }
 
-    .state-label {
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--color-text-subtle);
-      margin: 0 0 24px;
+    .anatomy-wrap {
+      background: var(--vp-c-bg-alt); border: 1px solid var(--vp-c-divider);
+      border-radius: 8px; padding: 24px 20px 16px; margin: 16px 0; overflow-x: auto;
     }
+    .anatomy-wrap svg text { font-family: "Inter", ui-sans-serif, sans-serif; }
 
-    a { color: var(--color-inline-link); }
-    a:hover { color: var(--color-inline-link-hover); }
-
-    /* ==========================================================
-       dx-chat — BASE STRUCTURE
-    ========================================================== */
-    .dx-chat {
-      display: flex;
-      flex-direction: column;
-      height: 380px;
-      background: var(--chat-bg);
-      border: 1px solid var(--chat-border);
-      overflow: hidden;
+    .variant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 16px 0; }
+    .variant-card { border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 16px; background: var(--vp-c-bg); }
+    .variant-card .vc-preview {
+      background: var(--vp-c-bg-soft); border: 1px dashed var(--vp-c-border);
+      border-radius: 4px; min-height: 56px; display: flex; align-items: center;
+      justify-content: center; margin-bottom: 10px; padding: 8px 12px;
     }
+    .variant-card .vc-name  { font-size: 13px; font-weight: 600; color: var(--vp-c-text-1); margin-bottom: 4px; }
+    .variant-card .vc-desc  { font-size: 12px; color: var(--vp-c-text-2); line-height: 20px; }
 
-    /* ==========================================================
-       MESSAGE LIST
-    ========================================================== */
-    .dx-chat-messagelist {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      background: var(--chat-messagelist-bg);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .flow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin: 16px 0; padding: 16px; background: var(--vp-c-bg-soft); border-radius: 8px;
     }
-
-    .dx-chat-messagelist::-webkit-scrollbar { width: 4px; }
-    .dx-chat-messagelist::-webkit-scrollbar-track { background: transparent; }
-    .dx-chat-messagelist::-webkit-scrollbar-thumb { background: var(--color-theme-30); }
-
-    /* ==========================================================
-       EMPTY STATE
-    ========================================================== */
-    .dx-chat-messagelist-empty {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      min-height: 200px;
+    .flow-step {
+      background: var(--vp-c-bg); border: 1px solid var(--vp-c-divider);
+      border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 500; color: var(--vp-c-text-1);
     }
+    .flow-arrow { color: var(--vp-c-text-3); font-size: 16px; line-height: 1; }
 
-    .dx-chat-messagelist-empty-image {
-      color: var(--chat-empty-icon);
+    .external-link-btn {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500;
+      color: var(--vp-c-brand-1); text-decoration: none; border: 1px solid var(--vp-c-brand-1);
+      border-radius: 6px; padding: 5px 12px; margin-top: 12px; transition: background 0.2s, color 0.2s;
     }
+    .external-link-btn:hover { background: var(--vp-c-brand-1); color: #fff; }
 
-    .dx-chat-messagelist-empty-message {
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 14px;
-      line-height: 18px;
-      color: var(--chat-empty-text);
-      text-align: center;
+    .header-anchor { float: left; margin-left: -24px; padding-right: 4px; opacity: 0; text-decoration: none; font-size: 18px; color: var(--vp-c-text-3); transition: opacity 0.2s; }
+    h2:hover .header-anchor, h3:hover .header-anchor { opacity: 1; }
+
+    .VPDocFooter { border-top: 1px solid var(--vp-c-divider); padding-top: 24px; margin-top: 48px; }
+    .last-updated { font-size: 13px; color: var(--vp-c-text-3); margin-bottom: 20px; }
+    .prev-next { display: flex; justify-content: space-between; gap: 16px; }
+    .pager-link {
+      display: flex; flex-direction: column; border: 1px solid var(--vp-c-divider);
+      border-radius: 8px; padding: 12px 16px; text-decoration: none; flex: 1; max-width: 48%; transition: border-color 0.2s;
     }
+    .pager-link:hover { border-color: var(--vp-c-brand-1); }
+    .pager-link.next { text-align: right; }
+    .pager-link .desc  { font-size: 12px; font-weight: 500; color: var(--vp-c-text-3); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+    .pager-link .title { font-size: 14px; font-weight: 600; color: var(--vp-c-brand-1); }
 
-    /* ==========================================================
-       DAY HEADER
-    ========================================================== */
-    .dx-chat-dayheader {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .dx-chat-dayheader::before,
-    .dx-chat-dayheader::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--chat-dayheader-line);
-    }
-
-    .dx-chat-dayheader-text {
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--chat-dayheader-text);
-      white-space: nowrap;
-    }
-
-    /* ==========================================================
-       MESSAGE GROUPS
-    ========================================================== */
-    .dx-chat-messagegroup {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-width: 72%;
-    }
-
-    .dx-chat-messagegroup-alignment-start {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
-
-    .dx-chat-messagegroup-alignment-end {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .dx-chat-messagegroup-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 2px;
-    }
-
-    /* ==========================================================
-       AVATAR
-    ========================================================== */
-    .dx-chat-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 9999px;
-      background: var(--chat-avatar-bg);
-      color: var(--chat-avatar-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      flex-shrink: 0;
-      user-select: none;
-    }
-
-    .dx-chat-messagegroup-sender {
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--chat-username-text);
-    }
-
-    /* ==========================================================
-       MESSAGE BUBBLES
-    ========================================================== */
-    .dx-chat-messagebubble {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .dx-chat-messagebubble-content {
-      padding: 8px 12px;
-      border-radius: 4px;
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 14px;
-      line-height: 18px;
-    }
-
-    .dx-chat-messagegroup-alignment-start .dx-chat-messagebubble-content {
-      background: var(--chat-bubble-received-bg);
-      color: var(--chat-bubble-received-text);
-    }
-
-    .dx-chat-messagegroup-alignment-end .dx-chat-messagebubble-content {
-      background: var(--chat-bubble-sent-bg);
-      color: var(--chat-bubble-sent-text);
-    }
-
-    .dx-chat-messagebubble-time {
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 11px;
-      line-height: 14px;
-      color: var(--chat-timestamp-text);
-      padding: 0 2px;
-    }
-
-    .dx-chat-messagegroup-alignment-end .dx-chat-messagebubble-time {
-      text-align: right;
-    }
-
-    /* ==========================================================
-       MESSAGE BOX (INPUT AREA)
-    ========================================================== */
-    .dx-chat-messagebox {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      padding: 12px 16px;
-      background: var(--chat-messagebox-bg);
-      border-top: 1px solid var(--chat-messagebox-border);
-      flex-shrink: 0;
-    }
-
-    .dx-chat-messagebox-input {
-      flex: 1;
-      border: 1px solid var(--chat-input-border);
-      background: var(--chat-messagebox-bg);
-      color: var(--chat-input-text);
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 14px;
-      line-height: 18px;
-      padding: 10px 12px;
-      resize: none;
-      min-height: 40px;
-      max-height: 120px;
-      outline: none;
-      border-radius: 0;
-    }
-
-    .dx-chat-messagebox-input::placeholder {
-      color: var(--chat-input-placeholder);
-    }
-
-    .dx-chat-messagebox-input:focus {
-      border-color: var(--chat-input-border-focus);
-      outline: 2px dashed var(--chat-focus-ring);
-      outline-offset: 0px;
-    }
-
-    .dx-chat-messagebox-button {
-      width: 40px;
-      height: 40px;
-      background: var(--chat-send-bg);
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      border-radius: 0;
-      color: var(--chat-send-icon);
-      transition: background 0.1s ease;
-    }
-
-    .dx-chat-messagebox-button:hover {
-      background: var(--chat-send-bg-hover);
-    }
-
-    .dx-chat-messagebox-button:focus-visible {
-      outline: 2px dashed var(--chat-focus-ring);
-      outline-offset: 0px;
-    }
-
-    /* ==========================================================
-       STATE: FOCUS (simulated for prototype)
-    ========================================================== */
-    .dx-chat.is-focused .dx-chat-messagebox-input {
-      border-color: var(--chat-input-border-focus);
-      outline: 2px dashed var(--chat-focus-ring);
-      outline-offset: 0px;
-    }
-
-    /* ==========================================================
-       STATE: DISABLED
-    ========================================================== */
-    .dx-state-disabled {
-      cursor: not-allowed;
-    }
-
-    .dx-state-disabled .dx-chat-messagelist {
-      opacity: 0.4;
-    }
-
-    .dx-state-disabled .dx-chat-messagebox-input {
-      background: var(--chat-disabled-input-bg);
-      color: var(--chat-disabled-input-text);
-      border-color: var(--color-border-default);
-      cursor: not-allowed;
-    }
-
-    .dx-state-disabled .dx-chat-messagebox-input::placeholder {
-      color: var(--chat-disabled-input-text);
-    }
-
-    .dx-state-disabled .dx-chat-messagebox-button {
-      background: var(--chat-disabled-send-bg);
-      color: var(--chat-disabled-send-icon);
-      cursor: not-allowed;
-    }
-
-    .dx-state-disabled .dx-chat-messagebox-button:hover {
-      background: var(--chat-disabled-send-bg);
-    }
-
+    @media (max-width: 640px) { .page-wrap { padding: 32px 16px 64px; } }
   </style>
 </head>
 <body>
 <div class="page-wrap">
+<div class="vp-doc">
 
-  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-    <h1>ADK / Chat</h1>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <a href="https://www.figma.com/design/yck1tcUXgdQ5aYX6iUAwrO/GE---Astronaut-Design-System?node-id=22619-2"
-         target="_blank" rel="noopener"
-         style="
-           display: inline-flex;
-           align-items: center;
-           gap: 6px;
-           font-family: 'Inter Tight', Arial, sans-serif;
-           font-size: 11px;
-           font-weight: 600;
-           text-transform: uppercase;
-           letter-spacing: 0.06em;
-           text-decoration: none;
-           background: none;
-           border: 1px solid var(--color-border-default);
-           color: var(--color-text-subtle);
-           padding: 4px 12px;
-           cursor: pointer;
-         ">
-        <svg width="9" height="14" viewBox="0 0 38 57" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
-          <path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" fill="#1ABCFE"/>
-          <path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 0 1-19 0z" fill="#0ACF83"/>
-          <path d="M19 0h9.5a9.5 9.5 0 0 1 0 19H19V0z" fill="#FF7262"/>
-          <path d="M0 9.5A9.5 9.5 0 0 1 9.5 0H19v19H9.5A9.5 9.5 0 0 1 0 9.5z" fill="#F24E1E"/>
-          <path d="M0 28.5A9.5 9.5 0 0 1 9.5 19H19v19H9.5A9.5 9.5 0 0 1 0 28.5z" fill="#A259FF"/>
-        </svg>
-        Open in Figma
-      </a>
-      <button id="theme-toggle" style="
-        font-family: 'Inter Tight', Arial, sans-serif;
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        background: none;
-        border: 1px solid var(--color-border-default);
-        color: var(--color-text-subtle);
-        padding: 4px 12px;
-        cursor: pointer;
-        border-radius: 0;
-      ">Dark Mode</button>
-    </div>
-  </div>
-  <p class="page-subtitle">Component draft · 4 states · Light (ADK) + Dark (TDK)</p>
+  <h1 id="chat-components">Chat Components</h1>
 
-  <!-- ========================================================
-       STATE 1: Default — Empty
-  ========================================================= -->
-  <div class="state-group">
-    <p class="state-label">Default — Empty</p>
-    <div class="dx-chat">
-      <div class="dx-chat-messagelist">
-        <div class="dx-chat-messagelist-empty">
-          <div class="dx-chat-messagelist-empty-image">
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="8" y="10" width="32" height="22" rx="2" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M16 34l4 4 12-12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" opacity="0"/>
-              <path d="M8 32l8 6v-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-              <line x1="14" y1="18" x2="34" y2="18" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-              <line x1="14" y1="23" x2="28" y2="23" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-            </svg>
-          </div>
-          <span class="dx-chat-messagelist-empty-message">No messages yet.<br>Start a conversation below.</span>
-        </div>
-      </div>
-      <div class="dx-chat-messagebox">
-        <textarea class="dx-chat-messagebox-input" placeholder="Message..." rows="1" aria-label="Message input"></textarea>
-        <button class="dx-chat-messagebox-button" aria-label="Send message">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="currentColor"/>
-          </svg>
-        </button>
-      </div>
-    </div>
+  <a class="external-link-btn" href="https://www.figma.com/design/yck1tcUXgdQ5aYX6iUAwrO/GE---Astronaut-Design-System?node-id=21855-13615" target="_blank">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    View in Figma
+  </a>
+
+
+  <!-- ─────────────────────────────
+       1. OVERVIEW
+  ───────────────────────────── -->
+  <h2 id="overview">Overview <a class="header-anchor" href="#overview">​</a></h2>
+  <ul>
+    <li>The <strong>Chat Components</strong> suite (ID 7.14) provides a complete set of ADK building blocks for AI-assistant chat interfaces within the GE Edge One / App Composer platform.</li>
+    <li>Built on <code>dx-chat</code> (DevExtreme), the system uses the GE Astronaut ADK light-theme token set with a branded yellow accent (<code>#fcd515</code>) and the Germanedge Sans Condensed type family.</li>
+    <li>The suite covers eleven named sub-components: <strong>Chat Bubble</strong>, <strong>Chat Row</strong>, <strong>Time Stamp</strong>, <strong>Response Chat Row</strong>, <strong>Chat Input</strong>, <strong>Suggested Prompt</strong>, <strong>Chat History</strong>, <strong>Chat History List Item</strong>, <strong>Chat Search Results</strong>, <strong>New Chat</strong> (intro screen), and <strong>Chat Intro</strong>.</li>
+    <li>A standalone <strong>Chatbot Character</strong> (Major Tom astronaut avatar) provides a consistent AI personality marker used across the New Chat and Chat Intro surfaces.</li>
+    <li>Layouts come in two modes: <strong>Responsive</strong> (328 px panel, suitable for embedded side drawers) and <strong>Full Screen</strong> (868 px content area with a 276 px sidebar).</li>
+    <li>Use when a product requires a persistent, conversational AI assistant for guided workflows, search augmentation, or contextual help within the Edge One shell.</li>
+  </ul>
+
+
+  <!-- ─────────────────────────────
+       2. SPECS — TOKENS
+  ───────────────────────────── -->
+  <h2 id="specs">Specs <a class="header-anchor" href="#specs">​</a></h2>
+
+  <h3 id="tokens">Tokens <a class="header-anchor" href="#tokens">​</a></h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Token</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Chat/Chat Bubble Text Default</strong></td><td>Message text color inside the user bubble. Value: <code>#3f3e3d</code> (ADK 80).</td></tr>
+        <tr><td><strong>Chat/Corner radius/Corner radius list item</strong></td><td>Border radius of Chat History list items. Value: <code>2 px</code>.</td></tr>
+        <tr><td><strong>Colors/Brand/Brand 100</strong></td><td>User bubble fill and primary action color. Value: <code>#fcd515</code> (GE Yellow).</td></tr>
+        <tr><td><strong>Surface/Default</strong></td><td>Response bubble and container backgrounds. Value: <code>#ffffff</code>.</td></tr>
+        <tr><td><strong>Input/Default BG</strong></td><td>Text area background in the Chat Input default state. Value: <code>#f2f2f2</code>.</td></tr>
+        <tr><td><strong>Input/Default Outline</strong></td><td>Text area border in the Chat Input default state. Value: <code>#e7e6e6</code>.</td></tr>
+        <tr><td><strong>Input/Active Text Default</strong></td><td>Text color when user is typing. Value: <code>#3f3e3d</code>.</td></tr>
+        <tr><td><strong>Input/Active Filled Title</strong></td><td>Placeholder/label color when the input is active-filled. Value: <code>#878686</code> (ADK 50).</td></tr>
+        <tr><td><strong>Status/Danger</strong></td><td>Error state color on the Response Chat Row. Value: <code>#f93838</code>.</td></tr>
+        <tr><td><strong>Text/Default</strong></td><td>Body text across all chat surfaces. Value: <code>#3f3e3d</code>.</td></tr>
+        <tr><td><strong>Text/Subtle</strong></td><td>Timestamps, disclaimers, secondary labels. Value: <code>#6f6e6d</code>.</td></tr>
+        <tr><td><strong>Surface/Hover</strong></td><td>List item hover and active background. Value: <code>#e7e6e6</code>.</td></tr>
+        <tr><td><strong>Buttons/Ghost/Button Default BG</strong></td><td>Transparent background for ghost action buttons. Value: <code>transparent</code>.</td></tr>
+        <tr><td><strong>Buttons/Primary/Button Default BG</strong></td><td>Send button fill. Value: <code>#fcd515</code>.</td></tr>
+        <tr><td><strong>Elevation/ADK Base</strong></td><td>Drop shadow on elevated surfaces. Value: <code>0 1px 4px rgba(0,0,0,0.18)</code>.</td></tr>
+      </tbody>
+    </table>
   </div>
 
-  <!-- ========================================================
-       STATE 2: Default — With Messages
-  ========================================================= -->
-  <div class="state-group">
-    <p class="state-label">Default — With Messages</p>
-    <div class="dx-chat">
-      <div class="dx-chat-messagelist">
-        <div class="dx-chat-dayheader">
-          <span class="dx-chat-dayheader-text">Today</span>
-        </div>
-        <!-- Received -->
-        <div class="dx-chat-messagegroup dx-chat-messagegroup-alignment-start">
-          <div class="dx-chat-messagegroup-info">
-            <div class="dx-chat-avatar">AI</div>
-            <span class="dx-chat-messagegroup-sender">AI Assistant</span>
-          </div>
-          <div class="dx-chat-messagebubble">
-            <div class="dx-chat-messagebubble-content">Hello! How can I help you with your Edge.One dashboard today?</div>
-            <span class="dx-chat-messagebubble-time">09:41</span>
-          </div>
-        </div>
-        <!-- Sent -->
-        <div class="dx-chat-messagegroup dx-chat-messagegroup-alignment-end">
-          <div class="dx-chat-messagebubble">
-            <div class="dx-chat-messagebubble-content">Can you explain how boardlets work?</div>
-            <span class="dx-chat-messagebubble-time">09:42</span>
-          </div>
-        </div>
-        <!-- Received -->
-        <div class="dx-chat-messagegroup dx-chat-messagegroup-alignment-start">
-          <div class="dx-chat-messagegroup-info">
-            <div class="dx-chat-avatar">AI</div>
-            <span class="dx-chat-messagegroup-sender">AI Assistant</span>
-          </div>
-          <div class="dx-chat-messagebubble">
-            <div class="dx-chat-messagebubble-content">Boardlets are the building blocks of your dashboard. You can arrange them in a 24-column grid and configure each one independently using App Composer.</div>
-            <span class="dx-chat-messagebubble-time">09:42</span>
-          </div>
-        </div>
-        <!-- Sent -->
-        <div class="dx-chat-messagegroup dx-chat-messagegroup-alignment-end">
-          <div class="dx-chat-messagebubble">
-            <div class="dx-chat-messagebubble-content">Got it, thank you!</div>
-            <span class="dx-chat-messagebubble-time">09:43</span>
-          </div>
-        </div>
-      </div>
-      <div class="dx-chat-messagebox">
-        <textarea class="dx-chat-messagebox-input" placeholder="Message..." rows="1" aria-label="Message input"></textarea>
-        <button class="dx-chat-messagebox-button" aria-label="Send message">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="currentColor"/>
-          </svg>
-        </button>
-      </div>
-    </div>
+
+  <!-- ─────────────────────────────
+       3. SPECS — ANATOMY
+  ───────────────────────────── -->
+  <h3 id="anatomy">Anatomy <a class="header-anchor" href="#anatomy">​</a></h3>
+  <p>The Chat Row is the primary atomic unit. It composes a <strong>Chat Bubble</strong> (the message container) with a <strong>Time Stamp</strong> below-right. The Response Chat Row adds a <strong>feedback action bar</strong> and can enter an error state.</p>
+
+  <h4>Chat Bubble (User)</h4>
+  <div class="anatomy-wrap">
+    <svg viewBox="0 0 740 180" width="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Chat Bubble anatomy: A Message Text, B Bubble Surface, C Bubble Container">
+
+      <!-- Bubble body -->
+      <rect x="140" y="54" width="460" height="72" rx="4" fill="#fcd515"/>
+      <!-- Message text -->
+      <text x="156" y="84" font-size="13" fill="#3f3e3d" font-family="GermanedgeSansCn,Inter,sans-serif">What is the largest size button within</text>
+      <text x="156" y="102" font-size="13" fill="#3f3e3d" font-family="GermanedgeSansCn,Inter,sans-serif">App Composer?</text>
+
+      <!-- A: Message Text — tag LEFT -->
+      <rect x="0" y="62" width="88" height="28" fill="#FF00C4" rx="0"/>
+      <text x="8" y="72" font-size="10" fill="#ffffff" font-family="Inter,sans-serif">A: Message Text</text>
+      <text x="8" y="84" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">Body copy</text>
+      <line x1="88" y1="76" x2="140" y2="76" stroke="#FF00C4" stroke-width="1"/>
+
+      <!-- B: Bubble Surface — tag ABOVE -->
+      <rect x="286" y="8" width="108" height="28" fill="#FF00C4" rx="0"/>
+      <text x="294" y="18" font-size="10" fill="#ffffff" font-family="Inter,sans-serif">B: Bubble Surface</text>
+      <text x="294" y="30" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">#fcd515 brand fill</text>
+      <line x1="340" y1="36" x2="340" y2="54" stroke="#FF00C4" stroke-width="1"/>
+
+      <!-- C: Bubble Container — tag RIGHT -->
+      <line x1="600" y1="90" x2="624" y2="90" stroke="#FF00C4" stroke-width="1"/>
+      <rect x="624" y="76" width="116" height="28" fill="#FF00C4" rx="0"/>
+      <text x="632" y="86" font-size="10" fill="#ffffff" font-family="Inter,sans-serif">C: Bubble Container</text>
+      <text x="632" y="98" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">rx=4, p=16</text>
+
+    </svg>
   </div>
 
-  <!-- ========================================================
-       STATE 3: Focus (input active)
-  ========================================================= -->
-  <div class="state-group">
-    <p class="state-label">Focus — Input Active</p>
-    <div class="dx-chat is-focused">
-      <div class="dx-chat-messagelist">
-        <div class="dx-chat-dayheader">
-          <span class="dx-chat-dayheader-text">Today</span>
-        </div>
-        <div class="dx-chat-messagegroup dx-chat-messagegroup-alignment-start">
-          <div class="dx-chat-messagegroup-info">
-            <div class="dx-chat-avatar">AI</div>
-            <span class="dx-chat-messagegroup-sender">AI Assistant</span>
-          </div>
-          <div class="dx-chat-messagebubble">
-            <div class="dx-chat-messagebubble-content">What else would you like to know?</div>
-            <span class="dx-chat-messagebubble-time">09:44</span>
-          </div>
-        </div>
-      </div>
-      <div class="dx-chat-messagebox">
-        <textarea class="dx-chat-messagebox-input" placeholder="Message..." rows="1" aria-label="Message input">Tell me about the navigation sidebar</textarea>
-        <button class="dx-chat-messagebox-button" aria-label="Send message">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="currentColor"/>
-          </svg>
-        </button>
-      </div>
-    </div>
+  <h4>Chat Input</h4>
+  <div class="anatomy-wrap">
+    <svg viewBox="0 0 740 220" width="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Chat Input anatomy: A Context Tag, B Text Area, C Send Button, D Disclaimer">
+
+      <!-- Context tag pill -->
+      <rect x="80" y="20" width="120" height="22" rx="2" fill="#3f3e3d"/>
+      <text x="88" y="34" font-size="11" fill="#fcd515" font-family="Inter,sans-serif" font-weight="600">Germanedge GPT</text>
+
+      <!-- Text area -->
+      <rect x="80" y="52" width="520" height="100" rx="2" fill="#f2f2f2" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="96" y="78" font-size="12" fill="#cfcece" font-family="GermanedgeSansCn,Inter,sans-serif">Ask me anything...</text>
+
+      <!-- Send button -->
+      <circle cx="650" cy="102" r="20" fill="#ffffff" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="643" y="107" font-size="14" fill="#3f3e3d" font-family="Inter,sans-serif">→</text>
+
+      <!-- Disclaimer -->
+      <text x="80" y="170" font-size="10" fill="#6f6e6d" font-family="GermanedgeSansCn,Inter,sans-serif">AI can make mistakes. Consider checking important information.</text>
+
+      <!-- A: Context Tag — tag ABOVE -->
+      <rect x="60" y="0" width="96" height="16" fill="#FF00C4" rx="0"/>
+      <text x="65" y="11" font-size="9" fill="#ffffff" font-family="Inter,sans-serif">A: Context Tag</text>
+      <line x1="108" y1="16" x2="108" y2="20" stroke="#FF00C4" stroke-width="1"/>
+
+      <!-- B: Text Area — tag LEFT -->
+      <rect x="0" y="90" width="76" height="28" fill="#FF00C4" rx="0"/>
+      <text x="8" y="100" font-size="10" fill="#ffffff" font-family="Inter,sans-serif">B: Text Area</text>
+      <text x="8" y="112" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">Input/Default BG</text>
+      <line x1="76" y1="102" x2="80" y2="102" stroke="#FF00C4" stroke-width="1"/>
+
+      <!-- C: Send Button — tag RIGHT -->
+      <line x1="670" y1="102" x2="686" y2="102" stroke="#FF00C4" stroke-width="1"/>
+      <rect x="686" y="88" width="54" height="28" fill="#FF00C4" rx="0"/>
+      <text x="693" y="98" font-size="10" fill="#ffffff" font-family="Inter,sans-serif">C: Send</text>
+      <text x="693" y="110" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">Primary btn</text>
+
+      <!-- D: Disclaimer — tag BELOW -->
+      <line x1="350" y1="172" x2="350" y2="190" stroke="#FF00C4" stroke-width="1"/>
+      <rect x="286" y="190" width="128" height="28" fill="#FF00C4" rx="0"/>
+      <text x="294" y="200" font-size="10" fill="#ffffff" font-family="Inter,sans-serif">D: Disclaimer Text</text>
+      <text x="294" y="212" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">Text/Subtle, 10px</text>
+
+    </svg>
   </div>
 
-  <!-- ========================================================
-       STATE 4: Disabled
-  ========================================================= -->
-  <div class="state-group">
-    <p class="state-label">Disabled</p>
-    <div class="dx-chat dx-state-disabled" aria-disabled="true">
-      <div class="dx-chat-messagelist">
-        <div class="dx-chat-dayheader">
-          <span class="dx-chat-dayheader-text">Today</span>
-        </div>
-        <div class="dx-chat-messagegroup dx-chat-messagegroup-alignment-start">
-          <div class="dx-chat-messagegroup-info">
-            <div class="dx-chat-avatar">AI</div>
-            <span class="dx-chat-messagegroup-sender">AI Assistant</span>
-          </div>
-          <div class="dx-chat-messagebubble">
-            <div class="dx-chat-messagebubble-content">Processing your request…</div>
-            <span class="dx-chat-messagebubble-time">09:45</span>
-          </div>
-        </div>
-      </div>
-      <div class="dx-chat-messagebox">
-        <textarea class="dx-chat-messagebox-input" placeholder="Message..." rows="1" aria-label="Message input" disabled></textarea>
-        <button class="dx-chat-messagebox-button" aria-label="Send message" disabled>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="currentColor"/>
-          </svg>
-        </button>
-      </div>
-    </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Part</th><th>Name</th><th>Layer / Token</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A</strong></td><td>Message Text</td><td><code>Chat/Chat Bubble Text Default</code></td><td>User-typed message body. GermanedgeSansCn, 14px, color #3f3e3d.</td></tr>
+        <tr><td><strong>B</strong></td><td>Bubble Surface</td><td><code>Colors/Brand/Brand 100</code></td><td>Yellow fill (#fcd515) distinguishes the user's message from assistant responses.</td></tr>
+        <tr><td><strong>C</strong></td><td>Bubble Container</td><td><code>ADK / Chat / Chat Bubble</code></td><td>Wrapper with rx=4, padding 16px. Width adapts to text up to a max-width.</td></tr>
+        <tr><td><strong>D</strong></td><td>Context Tag</td><td><code>Tags/Tag Default BG</code> (#3f3e3d)</td><td>Labels the assistant identity (e.g. "Germanedge GPT") above the text area. Text: #fcd515.</td></tr>
+        <tr><td><strong>E</strong></td><td>Text Area</td><td><code>Input/Default BG</code></td><td>Multi-line input for user messages. Background #f2f2f2, border #e7e6e6, rx=2.</td></tr>
+        <tr><td><strong>F</strong></td><td>Send Button</td><td><code>Buttons/Primary</code></td><td>Circular ghost button (default) that becomes primary-filled when text is present.</td></tr>
+        <tr><td><strong>G</strong></td><td>Disclaimer</td><td><code>Text/Subtle</code></td><td>"AI can make mistakes…" notice. GermanedgeSansCn, 10px, color #6f6e6d.</td></tr>
+        <tr><td><strong>H</strong></td><td>Time Stamp</td><td><code>Body/Regular/body-00</code></td><td>Displayed bottom-right of each message row. GermanedgeSansCn, 10px, color #6f6e6d.</td></tr>
+      </tbody>
+    </table>
   </div>
 
-  <!-- ========================================================
-       CODE REFERENCE
-  ========================================================= -->
-  <div class="state-group code-reference">
-    <p class="state-label">Code Reference</p>
 
-    <div class="code-tabs">
-      <button class="code-tab active" id="tab-spec-btn" data-target="tab-spec">chat-spec.md</button>
-      <button class="code-tab" data-target="tab-html">HTML</button>
-      <button class="code-tab" data-target="tab-css">CSS Variables</button>
-      <button class="code-tab" data-target="tab-vars">Variable Reference</button>
-      <a id="spec-download-link" href="chat.md" download
-         style="margin-left: auto; font-family: 'Inter Tight', Arial, sans-serif; font-size: 11px; color: var(--color-text-subtle); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; padding: 0 4px 0 12px; white-space: nowrap;">
-        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M6 1v7M3 5l3 3 3-3M1 10h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-        </svg>
-        <span id="spec-download-label">Download chat-spec.md</span>
-      </a>
-    </div>
+  <!-- ─────────────────────────────
+       5. SPECS — STRUCTURE
+  ───────────────────────────── -->
+  <h3 id="structure">Structure <a class="header-anchor" href="#structure">​</a></h3>
+  <p>The Chat page layout follows a two-column shell in full-screen mode and a single-column stack in responsive mode.</p>
+  <ul>
+    <li><strong>Navigation Bar</strong> (<code>ADK / Navigation bar</code>) — top, full width, 72 px tall.</li>
+    <li><strong>Chat Sidebar</strong> — 276 px wide column; contains the "Assistant" headline, horizontal rules, navigation links, a grouped chat-history scroll list, and an "All Chats" link.</li>
+    <li><strong>Chat Container</strong> — remaining width (1356 px in full screen); contains:
+      <ul>
+        <li><strong>Chat Header</strong> — 60 px, houses the conversation title and overflow actions.</li>
+        <li><strong>Conversation Scroll Area</strong> — vertically scrollable list of <code>Chat Row</code> and <code>Response Chat Row</code> instances.</li>
+        <li><strong>Input and Warning Zone</strong> — fixed to the bottom; from top: up to 3 <code>Suggested Prompt</code> chips, then the <code>Chat Input</code> block.</li>
+      </ul>
+    </li>
+    <li><strong>Chat History Sidebar</strong> (in History/Search mode) — replaces the conversation area with a headline, a search input, and a grouped list of <code>Chat Search Results</code> and conflict cards.</li>
+  </ul>
 
-    <!-- HTML Snippet -->
-    <div class="code-panel" id="tab-html">
-      <pre><code><span class="code-comment">&lt;!-- Default — Empty --&gt;</span>
-&lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat"</span>&gt;
-  &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagelist"</span>&gt;
-    &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagelist-empty"</span>&gt;
-      &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagelist-empty-image"</span>&gt;&lt;!-- SVG --&gt;&lt;/<span class="code-tag">div</span>&gt;
-      &lt;<span class="code-tag">span</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagelist-empty-message"</span>&gt;No messages yet&lt;/<span class="code-tag">span</span>&gt;
-    &lt;/<span class="code-tag">div</span>&gt;
-  &lt;/<span class="code-tag">div</span>&gt;
-  &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebox"</span>&gt;
-    &lt;<span class="code-tag">textarea</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebox-input"</span> <span class="code-attr">placeholder</span>=<span class="code-string">"Message..."</span>
-              <span class="code-attr">aria-label</span>=<span class="code-string">"Message input"</span>&gt;&lt;/<span class="code-tag">textarea</span>&gt;
-    &lt;<span class="code-tag">button</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebox-button"</span> <span class="code-attr">aria-label</span>=<span class="code-string">"Send message"</span>&gt;&lt;!-- SVG --&gt;&lt;/<span class="code-tag">button</span>&gt;
-  &lt;/<span class="code-tag">div</span>&gt;
-&lt;/<span class="code-tag">div</span>&gt;
 
-<span class="code-comment">&lt;!-- With Messages --&gt;</span>
-&lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat"</span>&gt;
-  &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagelist"</span>&gt;
-    &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-dayheader"</span>&gt;
-      &lt;<span class="code-tag">span</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-dayheader-text"</span>&gt;Today&lt;/<span class="code-tag">span</span>&gt;
-    &lt;/<span class="code-tag">div</span>&gt;
-    &lt;<span class="code-comment">&lt;!-- Received (left-aligned) --&gt;</span>
-    &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagegroup dx-chat-messagegroup-alignment-start"</span>&gt;
-      &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagegroup-info"</span>&gt;
-        &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-avatar"</span>&gt;AI&lt;/<span class="code-tag">div</span>&gt;
-        &lt;<span class="code-tag">span</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagegroup-sender"</span>&gt;AI Assistant&lt;/<span class="code-tag">span</span>&gt;
-      &lt;/<span class="code-tag">div</span>&gt;
-      &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebubble"</span>&gt;
-        &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebubble-content"</span>&gt;How can I help?&lt;/<span class="code-tag">div</span>&gt;
-        &lt;<span class="code-tag">span</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebubble-time"</span>&gt;09:41&lt;/<span class="code-tag">span</span>&gt;
-      &lt;/<span class="code-tag">div</span>&gt;
-    &lt;/<span class="code-tag">div</span>&gt;
-    &lt;<span class="code-comment">&lt;!-- Sent (right-aligned) --&gt;</span>
-    &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagegroup dx-chat-messagegroup-alignment-end"</span>&gt;
-      &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebubble"</span>&gt;
-        &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebubble-content"</span>&gt;How do boardlets work?&lt;/<span class="code-tag">div</span>&gt;
-        &lt;<span class="code-tag">span</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebubble-time"</span>&gt;09:42&lt;/<span class="code-tag">span</span>&gt;
-      &lt;/<span class="code-tag">div</span>&gt;
-    &lt;/<span class="code-tag">div</span>&gt;
-  &lt;/<span class="code-tag">div</span>&gt;
-  &lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebox"</span>&gt;
-    &lt;<span class="code-tag">textarea</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebox-input"</span> <span class="code-attr">placeholder</span>=<span class="code-string">"Message..."</span>
-              <span class="code-attr">aria-label</span>=<span class="code-string">"Message input"</span>&gt;&lt;/<span class="code-tag">textarea</span>&gt;
-    &lt;<span class="code-tag">button</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat-messagebox-button"</span> <span class="code-attr">aria-label</span>=<span class="code-string">"Send message"</span>&gt;&lt;!-- SVG --&gt;&lt;/<span class="code-tag">button</span>&gt;
-  &lt;/<span class="code-tag">div</span>&gt;
-&lt;/<span class="code-tag">div</span>&gt;
+  <!-- ─────────────────────────────
+       6. SPECS — STYLING
+  ───────────────────────────── -->
+  <h3 id="styling">Styling <a class="header-anchor" href="#styling">​</a></h3>
+  <p>Default and Disabled states compared across the primary sub-components.</p>
 
-<span class="code-comment">&lt;!-- Disabled — add dx-state-disabled to root, aria-disabled, JS guard prevents interaction --&gt;</span>
-&lt;<span class="code-tag">div</span> <span class="code-attr">class</span>=<span class="code-string">"dx-chat dx-state-disabled"</span> <span class="code-attr">aria-disabled</span>=<span class="code-string">"true"</span>&gt;
-  &lt;<span class="code-comment">&lt;!-- same inner structure --&gt;</span>
-&lt;/<span class="code-tag">div</span>&gt;</code></pre>
-    </div>
+  <!-- Styling diagram: Chat Input Default vs Disabled -->
+  <div class="anatomy-wrap">
+    <svg viewBox="0 0 740 260" width="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Chat Input: Default state vs Disabled state">
 
-    <!-- CSS Snippet -->
-    <div class="code-panel" id="tab-css">
-      <pre><code><span class="code-comment">/* Chat component variables
-   Tier 2 exception — bubble surfaces, avatar, message box border
-   have no direct SHARED SEMANTIC equivalent.
-   All vars reference semantic tokens. Raw hex only in dark override.
-   Figma collection: COMPONENTS · Path prefix: Chat/ */</span>
-<span class="code-tag">:root</span> {
-  <span class="code-comment">/* Container */</span>
-  <span class="code-attr">--chat-bg</span>:                       <span class="code-string">var(--color-surface-default)</span>;
-  <span class="code-attr">--chat-border</span>:                   <span class="code-string">var(--color-border-default)</span>;
+      <!-- DEFAULT STATE (left) -->
+      <!-- Context tag -->
+      <rect x="40" y="30" width="110" height="20" rx="2" fill="#3f3e3d"/>
+      <text x="48" y="43" font-size="10" fill="#fcd515" font-family="Inter,sans-serif" font-weight="600">Germanedge GPT</text>
+      <!-- Text area -->
+      <rect x="40" y="58" width="280" height="100" rx="2" fill="#f2f2f2" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="56" y="82" font-size="11" fill="#cfcece" font-family="Inter,sans-serif">Ask me anything...</text>
+      <!-- Send button ghost -->
+      <circle cx="360" cy="108" r="16" fill="#ffffff" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="354" y="113" font-size="12" fill="#878686" font-family="Inter,sans-serif">→</text>
+      <!-- Disclaimer -->
+      <text x="40" y="176" font-size="9" fill="#6f6e6d" font-family="Inter,sans-serif">AI can make mistakes. Check important info.</text>
+      <!-- State label -->
+      <rect x="140" y="200" width="100" height="24" fill="#FF00C4" rx="0"/>
+      <text x="148" y="215" font-size="11" fill="#ffffff" font-family="Inter,sans-serif" font-weight="600">State: Default</text>
 
-  <span class="code-comment">/* Received bubble (alignment-start) */</span>
-  <span class="code-attr">--chat-bubble-received-bg</span>:       <span class="code-string">var(--color-theme-10)</span>;         <span class="code-comment">/* → #f2f2f2 */</span>
-  <span class="code-attr">--chat-bubble-received-text</span>:     <span class="code-string">var(--color-text-default)</span>;     <span class="code-comment">/* → #3f3e3d */</span>
+      <!-- DISABLED STATE (right) -->
+      <!-- Context tag disabled -->
+      <rect x="420" y="30" width="110" height="20" rx="2" fill="#cfcece"/>
+      <text x="428" y="43" font-size="10" fill="#ffffff" font-family="Inter,sans-serif" font-weight="600">Germanedge GPT</text>
+      <!-- Text area disabled -->
+      <rect x="420" y="58" width="280" height="100" rx="2" fill="#f2f2f2" stroke="#e7e6e6" stroke-width="1" opacity="0.5"/>
+      <text x="436" y="82" font-size="11" fill="#e7e6e6" font-family="Inter,sans-serif">Ask me anything...</text>
+      <!-- Send button disabled -->
+      <circle cx="740" cy="108" r="16" fill="#f2f2f2" stroke="#cfcece" stroke-width="1"/>
+      <text x="734" y="113" font-size="12" fill="#cfcece" font-family="Inter,sans-serif">→</text>
+      <!-- Disclaimer muted -->
+      <text x="420" y="176" font-size="9" fill="#cfcece" font-family="Inter,sans-serif">AI can make mistakes. Check important info.</text>
+      <!-- State label -->
+      <rect x="510" y="200" width="110" height="24" fill="#FF00C4" rx="0"/>
+      <text x="518" y="215" font-size="11" fill="#ffffff" font-family="Inter,sans-serif" font-weight="600">State: Disabled</text>
 
-  <span class="code-comment">/* Sent bubble (alignment-end) */</span>
-  <span class="code-attr">--chat-bubble-sent-bg</span>:           <span class="code-string">var(--color-brand-default)</span>;    <span class="code-comment">/* → #fcd515 */</span>
-  <span class="code-attr">--chat-bubble-sent-text</span>:         <span class="code-string">var(--color-theme-80)</span>;         <span class="code-comment">/* → #3f3e3d */</span>
+      <!-- Divider -->
+      <line x1="400" y1="20" x2="400" y2="240" stroke="#e2e2e3" stroke-width="1" stroke-dasharray="4,3"/>
 
-  <span class="code-comment">/* Avatar */</span>
-  <span class="code-attr">--chat-avatar-bg</span>:                <span class="code-string">var(--color-theme-30)</span>;         <span class="code-comment">/* → #cfcece */</span>
-  <span class="code-attr">--chat-avatar-text</span>:              <span class="code-string">var(--color-text-default)</span>;
-
-  <span class="code-comment">/* Metadata */</span>
-  <span class="code-attr">--chat-username-text</span>:            <span class="code-string">var(--color-text-subtle)</span>;      <span class="code-comment">/* → #6f6e6d */</span>
-  <span class="code-attr">--chat-timestamp-text</span>:           <span class="code-string">var(--color-text-subtle)</span>;
-
-  <span class="code-comment">/* Day header */</span>
-  <span class="code-attr">--chat-dayheader-text</span>:           <span class="code-string">var(--color-text-subtle)</span>;
-  <span class="code-attr">--chat-dayheader-line</span>:           <span class="code-string">var(--color-border-default)</span>;
-
-  <span class="code-comment">/* Message box */</span>
-  <span class="code-attr">--chat-messagebox-bg</span>:            <span class="code-string">var(--color-surface-default)</span>;
-  <span class="code-attr">--chat-messagebox-border</span>:        <span class="code-string">var(--color-theme-30)</span>;         <span class="code-comment">/* → #cfcece */</span>
-  <span class="code-attr">--chat-input-border</span>:             <span class="code-string">var(--color-theme-30)</span>;
-  <span class="code-attr">--chat-input-border-focus</span>:       <span class="code-string">var(--color-border-focus)</span>;     <span class="code-comment">/* → #1a88b7 */</span>
-  <span class="code-attr">--chat-input-text</span>:               <span class="code-string">var(--color-text-default)</span>;
-  <span class="code-attr">--chat-input-placeholder</span>:        <span class="code-string">var(--color-text-subtle)</span>;
-  <span class="code-attr">--chat-focus-ring</span>:               <span class="code-string">var(--color-border-focus)</span>;     <span class="code-comment">/* → #1a88b7 */</span>
-
-  <span class="code-comment">/* Send button */</span>
-  <span class="code-attr">--chat-send-bg</span>:                  <span class="code-string">var(--color-brand-default)</span>;    <span class="code-comment">/* → #fcd515 */</span>
-  <span class="code-attr">--chat-send-bg-hover</span>:            <span class="code-string">var(--color-brand-hover)</span>;      <span class="code-comment">/* → #fbe67e */</span>
-  <span class="code-attr">--chat-send-icon</span>:                <span class="code-string">var(--color-theme-80)</span>;         <span class="code-comment">/* → #3f3e3d */</span>
-}
-
-<span class="code-comment">/* Dark mode — TDK. † = explicit override (does not cascade) */</span>
-<span class="code-tag">html[data-theme="dark"]</span> {
-  <span class="code-attr">--chat-bubble-sent-text</span>:         <span class="code-string">#3f3e3d</span>;  <span class="code-comment">/* † ADK 80 — contrast on #ffd14a */</span>
-  <span class="code-attr">--chat-avatar-bg</span>:                <span class="code-string">#3c3c44</span>;  <span class="code-comment">/* † TDK 40 — theme-30 = surface-default, invisible */</span>
-  <span class="code-attr">--chat-messagebox-border</span>:        <span class="code-string">#3c3c44</span>;  <span class="code-comment">/* † TDK 40 */</span>
-  <span class="code-attr">--chat-input-border</span>:             <span class="code-string">#3c3c44</span>;  <span class="code-comment">/* † TDK 40 */</span>
-  <span class="code-attr">--chat-input-border-focus</span>:       <span class="code-string">#7c79ff</span>;  <span class="code-comment">/* † TDK Inline Link */</span>
-  <span class="code-attr">--chat-focus-ring</span>:               <span class="code-string">#7c79ff</span>;  <span class="code-comment">/* † TDK Inline Link */</span>
-  <span class="code-attr">--chat-send-icon</span>:                <span class="code-string">#3f3e3d</span>;  <span class="code-comment">/* † ADK 80 — contrast on #ffd14a */</span>
-}</code></pre>
-    </div>
-
-    <!-- Variable Reference Table -->
-    <div class="code-panel" id="tab-vars">
-      <table class="var-table">
-        <thead>
-          <tr>
-            <th>CSS Variable</th>
-            <th>Figma Variable</th>
-            <th>ADK (Light)</th>
-            <th></th>
-            <th>TDK (Dark)</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="var-group-row"><td colspan="6">Container</td></tr>
-          <tr>
-            <td><code>--chat-bg</code></td>
-            <td><code>Unknown</code></td>
-            <td>#ffffff <span class="alias">White</span></td>
-            <td><span class="swatch" style="background:#ffffff;"></span></td>
-            <td>#31313b <span class="alias">TDK 30</span></td>
-            <td><span class="swatch" style="background:#31313b; border-color:#555;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-border</code></td>
-            <td><code>Unknown</code></td>
-            <td>#e7e6e6 <span class="alias">ADK 20</span></td>
-            <td><span class="swatch" style="background:#e7e6e6;"></span></td>
-            <td>#3c3c44 <span class="alias">TDK 40</span></td>
-            <td><span class="swatch" style="background:#3c3c44;"></span></td>
-          </tr>
-          <tr class="var-group-row"><td colspan="6">Received Bubble (alignment-start)</td></tr>
-          <tr>
-            <td><code>--chat-bubble-received-bg</code></td>
-            <td><code>Unknown</code></td>
-            <td>#f2f2f2 <span class="alias">ADK 10</span></td>
-            <td><span class="swatch" style="background:#f2f2f2;"></span></td>
-            <td>#24242b <span class="alias">TDK 10</span></td>
-            <td><span class="swatch" style="background:#24242b; border-color:#555;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-bubble-received-text</code></td>
-            <td><code>Unknown</code></td>
-            <td>#3f3e3d <span class="alias">ADK 80</span></td>
-            <td><span class="swatch" style="background:#3f3e3d;"></span></td>
-            <td>#d4d4d5 <span class="alias">TDK 80</span></td>
-            <td><span class="swatch" style="background:#d4d4d5;"></span></td>
-          </tr>
-          <tr class="var-group-row"><td colspan="6">Sent Bubble (alignment-end)</td></tr>
-          <tr>
-            <td><code>--chat-bubble-sent-bg</code></td>
-            <td><code>Unknown</code></td>
-            <td>#fcd515 <span class="alias">Brand 100</span></td>
-            <td><span class="swatch" style="background:#fcd515;"></span></td>
-            <td>#ffd14a <span class="alias">Brand 100 TDK</span></td>
-            <td><span class="swatch" style="background:#ffd14a;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-bubble-sent-text</code></td>
-            <td><code>Unknown</code></td>
-            <td>#3f3e3d <span class="alias">ADK 80</span></td>
-            <td><span class="swatch" style="background:#3f3e3d;"></span></td>
-            <td>#3f3e3d <span class="alias">ADK 80 †</span></td>
-            <td><span class="swatch" style="background:#3f3e3d;"></span></td>
-          </tr>
-          <tr class="var-group-row"><td colspan="6">Message Metadata (Avatar, Username, Timestamp)</td></tr>
-          <tr>
-            <td><code>--chat-avatar-bg</code></td>
-            <td><code>Unknown</code></td>
-            <td>#cfcece <span class="alias">ADK 30</span></td>
-            <td><span class="swatch" style="background:#cfcece;"></span></td>
-            <td>#3c3c44 <span class="alias">TDK 40 †</span></td>
-            <td><span class="swatch" style="background:#3c3c44;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-avatar-text</code></td>
-            <td><code>Unknown</code></td>
-            <td>#3f3e3d <span class="alias">ADK 80</span></td>
-            <td><span class="swatch" style="background:#3f3e3d;"></span></td>
-            <td>#d4d4d5 <span class="alias">TDK 80</span></td>
-            <td><span class="swatch" style="background:#d4d4d5;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-username-text</code></td>
-            <td><code>Text/Subtle</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#6f6e6d <span class="alias">ADK 60</span></td>
-            <td><span class="swatch" style="background:#6f6e6d;"></span></td>
-            <td>#a9a9ac <span class="alias">TDK 60</span></td>
-            <td><span class="swatch" style="background:#a9a9ac;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-timestamp-text</code></td>
-            <td><code>Text/Subtle</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#6f6e6d <span class="alias">ADK 60</span></td>
-            <td><span class="swatch" style="background:#6f6e6d;"></span></td>
-            <td>#a9a9ac <span class="alias">TDK 60</span></td>
-            <td><span class="swatch" style="background:#a9a9ac;"></span></td>
-          </tr>
-          <tr class="var-group-row"><td colspan="6">Day Header</td></tr>
-          <tr>
-            <td><code>--chat-dayheader-text</code></td>
-            <td><code>Text/Subtle</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#6f6e6d <span class="alias">ADK 60</span></td>
-            <td><span class="swatch" style="background:#6f6e6d;"></span></td>
-            <td>#a9a9ac <span class="alias">TDK 60</span></td>
-            <td><span class="swatch" style="background:#a9a9ac;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-dayheader-line</code></td>
-            <td><code>Unknown</code></td>
-            <td>#e7e6e6 <span class="alias">ADK 20</span></td>
-            <td><span class="swatch" style="background:#e7e6e6;"></span></td>
-            <td>#3c3c44 <span class="alias">TDK 40</span></td>
-            <td><span class="swatch" style="background:#3c3c44;"></span></td>
-          </tr>
-          <tr class="var-group-row"><td colspan="6">Message Box &amp; Input</td></tr>
-          <tr>
-            <td><code>--chat-messagebox-border</code></td>
-            <td><code>Unknown</code></td>
-            <td>#cfcece <span class="alias">ADK 30</span></td>
-            <td><span class="swatch" style="background:#cfcece;"></span></td>
-            <td>#3c3c44 <span class="alias">TDK 40 †</span></td>
-            <td><span class="swatch" style="background:#3c3c44;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-input-border</code></td>
-            <td><code>Unknown</code></td>
-            <td>#cfcece <span class="alias">ADK 30</span></td>
-            <td><span class="swatch" style="background:#cfcece;"></span></td>
-            <td>#3c3c44 <span class="alias">TDK 40 †</span></td>
-            <td><span class="swatch" style="background:#3c3c44;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-input-border-focus</code></td>
-            <td><code>Border/Focus</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#1a88b7 <span class="alias">ADK Inline Link</span></td>
-            <td><span class="swatch" style="background:#1a88b7;"></span></td>
-            <td>#7c79ff <span class="alias">TDK Inline Link †</span></td>
-            <td><span class="swatch" style="background:#7c79ff;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-focus-ring</code></td>
-            <td><code>Border/Focus</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#1a88b7 <span class="alias">ADK Inline Link</span></td>
-            <td><span class="swatch" style="background:#1a88b7;"></span></td>
-            <td>#7c79ff <span class="alias">TDK Inline Link †</span></td>
-            <td><span class="swatch" style="background:#7c79ff;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-input-text</code></td>
-            <td><code>Text/Default</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#3f3e3d <span class="alias">ADK 80</span></td>
-            <td><span class="swatch" style="background:#3f3e3d;"></span></td>
-            <td>#d4d4d5 <span class="alias">TDK 80</span></td>
-            <td><span class="swatch" style="background:#d4d4d5;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-input-placeholder</code></td>
-            <td><code>Text/Subtle</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#6f6e6d <span class="alias">ADK 60</span></td>
-            <td><span class="swatch" style="background:#6f6e6d;"></span></td>
-            <td>#a9a9ac <span class="alias">TDK 60</span></td>
-            <td><span class="swatch" style="background:#a9a9ac;"></span></td>
-          </tr>
-          <tr class="var-group-row"><td colspan="6">Send Button</td></tr>
-          <tr>
-            <td><code>--chat-send-bg</code></td>
-            <td><code>Unknown</code></td>
-            <td>#fcd515 <span class="alias">Brand 100</span></td>
-            <td><span class="swatch" style="background:#fcd515;"></span></td>
-            <td>#ffd14a <span class="alias">Brand 100 TDK</span></td>
-            <td><span class="swatch" style="background:#ffd14a;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-send-bg-hover</code></td>
-            <td><code>Unknown</code></td>
-            <td>#fbe67e <span class="alias">Brand 40</span></td>
-            <td><span class="swatch" style="background:#fbe67e;"></span></td>
-            <td>#fceb98 <span class="alias">Brand 40 TDK</span></td>
-            <td><span class="swatch" style="background:#fceb98;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-send-icon</code></td>
-            <td><code>Unknown</code></td>
-            <td>#3f3e3d <span class="alias">ADK 80</span></td>
-            <td><span class="swatch" style="background:#3f3e3d;"></span></td>
-            <td>#3f3e3d <span class="alias">ADK 80 †</span></td>
-            <td><span class="swatch" style="background:#3f3e3d;"></span></td>
-          </tr>
-          <tr class="var-group-row"><td colspan="6">Empty State</td></tr>
-          <tr>
-            <td><code>--chat-empty-icon</code></td>
-            <td><code>Text/Disabled</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#cfcece <span class="alias">ADK 30</span></td>
-            <td><span class="swatch" style="background:#cfcece;"></span></td>
-            <td>#50505d <span class="alias">TDK 50</span></td>
-            <td><span class="swatch" style="background:#50505d;"></span></td>
-          </tr>
-          <tr>
-            <td><code>--chat-empty-text</code></td>
-            <td><code>Text/Subtle</code> <span class="alias">SHARED SEMANTIC</span></td>
-            <td>#6f6e6d <span class="alias">ADK 60</span></td>
-            <td><span class="swatch" style="background:#6f6e6d;"></span></td>
-            <td>#a9a9ac <span class="alias">TDK 60</span></td>
-            <td><span class="swatch" style="background:#a9a9ac;"></span></td>
-          </tr>
-        </tbody>
-      </table>
-      <p style="font-size:11px; color:var(--color-text-subtle); margin-top:12px; line-height:1.6;">
-        † TDK value requires explicit override in <code>html[data-theme="dark"]</code> — does not cascade correctly from the semantic layer.<br>
-        Unknown = Figma variable path not yet confirmed; requires <code>get_variable_defs(yck1tcUXgdQ5aYX6iUAwrO, 22619:2)</code>.
-      </p>
-    </div>
-
-    <!-- Spec tab (default active) -->
-    <div class="code-panel active" id="tab-spec">
-      <div class="markdown-body" id="spec-rendered"></div>
-    </div>
-
+    </svg>
   </div>
 
-</div><!-- /.page-wrap -->
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>State</th><th>Context Tag</th><th>Text Area BG</th><th>Text Area Border</th><th>Send Button</th><th>Text Color</th></tr></thead>
+      <tbody>
+        <tr><td>Default (empty)</td><td>#3f3e3d fill, #fcd515 text</td><td>#f2f2f2</td><td>#e7e6e6</td><td>Ghost (transparent / border #e7e6e6)</td><td>Placeholder #cfcece</td></tr>
+        <tr><td>Active (typing)</td><td>#3f3e3d fill, #fcd515 text</td><td>#f2f2f2</td><td>#3f3e3d (strong)</td><td>Primary (#fcd515 fill)</td><td>#3f3e3d</td></tr>
+        <tr><td>Disabled</td><td>#cfcece fill, #ffffff text</td><td>#f2f2f2 (50% opacity)</td><td>#e7e6e6</td><td>#f2f2f2 fill, icon #cfcece</td><td>#cfcece (all)</td></tr>
+        <tr><td>Response — Default</td><td>—</td><td>#ffffff</td><td>#e7e6e6</td><td>—</td><td>#3f3e3d</td></tr>
+        <tr><td>Response — Error</td><td>—</td><td>#ffffff</td><td>#f93838 (1px)</td><td>—</td><td>#f93838 (error text)</td></tr>
+      </tbody>
+    </table>
+  </div>
 
-  <style>
-    .code-tabs {
-      display: flex;
-      gap: 0;
-      align-items: center;
-      border-bottom: 1px solid var(--color-border-default);
-    }
-    .code-tab {
-      font-family: 'Inter Tight', Arial, sans-serif;
-      font-size: 12px;
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 8px 16px;
-      cursor: pointer;
-      color: var(--color-text-subtle);
-      margin-bottom: -1px;
-      transition: color 0.1s, border-color 0.1s;
-    }
-    .code-tab:hover { color: var(--color-text-default); }
-    .code-tab.active {
-      color: var(--color-text-default);
-      border-bottom-color: var(--color-brand-default);
-      font-weight: 600;
-    }
-    .code-panel { display: none; padding-top: 24px; }
-    .code-panel.active { display: block; }
-    pre {
-      margin: 0;
-      background: #1e1e1e;
-      border-radius: 2px;
-      padding: 24px;
-      overflow-x: auto;
-    }
-    code {
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 13px;
-      line-height: 1.7;
-      color: #d4d4d4;
-    }
-    .code-comment { color: #6a9955; }
-    .code-tag     { color: #4ec9b0; }
-    .code-attr    { color: #9cdcfe; }
-    .code-string  { color: #ce9178; }
 
-    .var-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .var-table th {
-      text-align: left; font-size: 11px; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.06em;
-      color: var(--color-text-subtle); padding: 8px 12px;
-      border-bottom: 1px solid var(--color-border-default);
-    }
-    .var-table td {
-      padding: 8px 12px; border-bottom: 1px solid var(--color-border-subtle);
-      color: var(--color-text-default); vertical-align: middle;
-    }
-    .var-table code {
-      font-size: 12px; color: var(--color-text-default);
-      background: var(--color-surface-subtle); padding: 2px 6px; border-radius: 2px;
-    }
-    .var-group-row td {
-      font-size: 11px; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--color-text-subtle);
-      background: var(--color-surface-subtle); padding: 6px 12px;
-    }
-    .swatch {
-      display: inline-block; width: 20px; height: 20px;
-      border-radius: 2px; border: 1px solid var(--color-border-default); vertical-align: middle;
-    }
-    .alias { font-size: 10px; color: var(--color-text-subtle); font-family: 'Consolas','Courier New',monospace; margin-left: 4px; }
+  <!-- ─────────────────────────────
+       7. GUIDELINES — USAGE
+  ───────────────────────────── -->
+  <h2 id="guidelines">Guidelines <a class="header-anchor" href="#guidelines">​</a></h2>
 
-    /* Spec tab rendered markdown */
-    .markdown-body { font-family: 'Inter', Arial, sans-serif; font-size: 13px; line-height: 1.7; color: var(--color-text-default); }
-    .markdown-body h1 { font-family: 'Inter Tight', Arial, sans-serif; font-size: 16px; font-weight: 600; margin: 0 0 4px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border-default); color: var(--color-text-default); }
-    .markdown-body h2 { font-family: 'Inter Tight', Arial, sans-serif; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-subtle); margin: 32px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--color-border-default); }
-    .markdown-body h3 { font-family: 'Inter Tight', Arial, sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-subtle); margin: 24px 0 8px; }
-    .markdown-body p { margin: 0 0 12px; }
-    .markdown-body blockquote { margin: 0 0 16px; padding: 10px 16px; border-left: 3px solid var(--color-brand-default); background: var(--color-surface-subtle); color: var(--color-text-subtle); font-size: 12px; }
-    .markdown-body blockquote p { margin: 0; }
-    .markdown-body code { font-family: 'Consolas','Courier New',monospace; font-size: 12px; background: var(--color-surface-subtle); color: var(--color-text-default); padding: 1px 5px; border-radius: 2px; border: 1px solid var(--color-border-default); }
-    .markdown-body pre { background: #1e1e1e; border-radius: 2px; padding: 20px 24px; overflow-x: auto; margin: 0 0 16px; }
-    .markdown-body pre code { background: none; border: none; padding: 0; font-size: 13px; line-height: 1.7; color: #d4d4d4; }
-    .markdown-body table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 0 0 20px; }
-    .markdown-body th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-subtle); padding: 6px 12px; border-bottom: 1px solid var(--color-border-default); white-space: nowrap; }
-    .markdown-body td { padding: 7px 12px; border-bottom: 1px solid var(--color-border-subtle); color: var(--color-text-default); vertical-align: top; }
-    .markdown-body td code, .markdown-body th code { font-size: 11px; }
-    .markdown-body ul, .markdown-body ol { margin: 0 0 12px; padding-left: 20px; }
-    .markdown-body li { margin-bottom: 4px; }
-    .markdown-body input[type="checkbox"] { margin-right: 6px; accent-color: var(--color-brand-default); }
-    .markdown-body hr { border: none; border-top: 1px solid var(--color-border-default); margin: 24px 0; }
-    .markdown-body strong { font-weight: 600; color: var(--color-text-default); }
-    .markdown-body a { color: var(--color-inline-link); text-decoration: underline; text-underline-offset: 2px; }
-    .markdown-body a:hover { color: var(--color-inline-link-hover); }
-    .markdown-body .frontmatter { display: none; }
-    a { color: var(--color-inline-link); }
-  </style>
+  <h3 id="usage">Usage <a class="header-anchor" href="#usage">​</a></h3>
+  <ul>
+    <li>Use the <strong>Chat Components suite</strong> when a product area requires a persistent AI assistant — not for simple FAQ modals or one-off tooltip interactions.</li>
+    <li>Always open the chat experience with the <strong>New Chat / Chat Intro</strong> state so users understand who they are talking to and what the assistant can do.</li>
+    <li>Surface 1–3 <strong>Suggested Prompts</strong> contextually relevant to the current workflow; do not show prompts that are too generic ("Tell me more").</li>
+    <li>Display the <strong>Context Tag</strong> ("Germanedge GPT") persistently above the input to maintain AI identity clarity — do not remove it even in compact layouts.</li>
+    <li>Keep the <strong>Disclaimer</strong> visible at all times. Do not truncate or hide it; it is a required legal element.</li>
+    <li>Place <strong>Chat History</strong> in the sidebar (full-screen) or in a secondary panel (responsive); do not mix it into the active conversation scroll area.</li>
+    <li>Use <strong>feedback buttons</strong> (thumbs up/down) on every Response Chat Row so users can signal quality — wire them to the feedback collection endpoint.</li>
+    <li>Limit the Response Chat Row error state to genuine API/generation failures. Do not use it for validation errors on the input.</li>
+  </ul>
 
-  <script>
-    /* Tab switching */
-    document.querySelectorAll('.code-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        const panel = document.getElementById(tab.dataset.target);
-        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        panel.classList.add('active');
-      });
-    });
 
-    /* Theme toggle */
-    const toggle = document.getElementById('theme-toggle');
-    toggle.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
-      toggle.textContent = isDark ? 'Dark Mode' : 'Light Mode';
-    });
+  <!-- ─────────────────────────────
+       9. GUIDELINES — WHEN / WHEN NOT TO USE
+  ───────────────────────────── -->
+  <h3 id="when-to-use">When to Use / When Not to Use <a class="header-anchor" href="#when-to-use">​</a></h3>
+  <ul class="checklist">
+    <li class="do">The product needs a persistent, multi-turn AI assistant integrated into a workflow screen.</li>
+    <li class="do">Users need to ask contextual questions about the data or actions visible on the current page.</li>
+    <li class="do">A searchable history of past AI sessions has value for repeat users (e.g. support or configuration workflows).</li>
+    <li class="do">The team has a live <code>dxChat</code> backend with streaming or polling for assistant replies.</li>
+    <li class="dont">You only need a single-question FAQ widget — use a Tooltip or Modal instead.</li>
+    <li class="dont">The assistant is purely decorative or informational with no actual LLM backing — do not create the expectation of a chat interaction.</li>
+    <li class="dont">The feature must fit in fewer than 360 px of horizontal space — the responsive Chat Input still requires 324 px minimum.</li>
+    <li class="dont">The product already has a Floating Action Button for AI help; avoid placing two concurrent chat entry points on the same screen.</li>
+  </ul>
 
-    /* Load and render spec markdown */
-    fetch('chat.md')
-      .then(r => r.ok ? r.text() : Promise.reject(r.status))
-      .then(md => {
-        /* Hide YAML frontmatter block */
-        const stripped = md.replace(/^---[\s\S]*?---\n/, '');
-        document.getElementById('spec-rendered').innerHTML = marked.parse(stripped);
-        /* Render task-list checkboxes */
-        document.querySelectorAll('#spec-rendered li').forEach(li => {
-          if (li.textContent.trimStart().startsWith('[ ]')) {
-            li.innerHTML = '<input type="checkbox" disabled> ' + li.textContent.replace('[ ] ', '');
-          } else if (li.textContent.trimStart().startsWith('[x]')) {
-            li.innerHTML = '<input type="checkbox" checked disabled> ' + li.textContent.replace('[x] ', '');
-          }
-        });
-      })
-      .catch(() => {
-        document.getElementById('spec-rendered').innerHTML =
-          '<p style="color:var(--color-text-subtle); font-size:12px;">Spec not loaded — serve this file from a local server or GitHub Pages to enable the spec tab.<br><br>CLI: <code>npx serve .</code> from the repo root, then open <code>http://localhost:3000/components/chat/chat.html</code></p>';
-      });
 
-    /* Disabled state JS guard */
-    document.querySelectorAll('.dx-chat.dx-state-disabled').forEach(chat => {
-      chat.addEventListener('click', e => e.preventDefault(), true);
-      chat.addEventListener('keydown', e => e.preventDefault(), true);
-    });
-  </script>
+  <!-- ─────────────────────────────
+       10. ACCESSIBILITY
+  ───────────────────────────── -->
+  <h2 id="accessibility">Accessibility <a class="header-anchor" href="#accessibility">​</a></h2>
 
+  <div class="custom-block tip">
+    <p class="custom-block-title">TIP</p>
+    <p>The <code>dxChat</code> widget ships with built-in ARIA live region support. Always configure <code>aria-label</code> on the root element and set the message list region to <code>role="log"</code> so screen readers announce new messages automatically.</p>
+  </div>
+
+  <ul>
+    <li><strong>ARIA roles:</strong> The conversation container must use <code>role="log"</code> with <code>aria-live="polite"</code>. Incoming assistant messages should be appended to this region so assistive technology announces them without interrupting the user.</li>
+    <li><strong>Chat Input:</strong> The text area must have a visible <code>&lt;label&gt;</code> or an <code>aria-label</code> attribute (e.g. "Message Germanedge GPT"). Do not rely solely on the placeholder text.</li>
+    <li><strong>Send Button:</strong> Must have an accessible name via <code>aria-label="Send message"</code> since it uses only an icon glyph.</li>
+    <li><strong>Suggested Prompts:</strong> Each chip must be a <code>&lt;button&gt;</code> element. Announce the full prompt text as the button label, not just "Prompt 1".</li>
+    <li><strong>Feedback Buttons:</strong> Label each as "Thumbs up — helpful" and "Thumbs down — not helpful". Toggle state should update <code>aria-pressed</code>.</li>
+    <li><strong>Keyboard navigation:</strong> Tab moves through: Context Tag (skip — not interactive) → Text Area → Send Button → Suggested Prompt chips → Chat History list items. Arrow keys scroll the conversation. Enter submits the input when focus is on Send.</li>
+    <li><strong>Focus ring:</strong> Use a 2 px dashed outline in <code>#1a88b7</code> (ADK Inline Link) on all interactive elements. Do not suppress <code>:focus-visible</code> styling.</li>
+    <li><strong>Touch targets:</strong> All interactive elements (send button, list items, feedback buttons) must be at minimum 44×44 px in touch contexts, even if visually smaller.</li>
+    <li><strong>Error state:</strong> When the Response Chat Row enters the error state, the error text must be wrapped in an <code>aria-live="assertive"</code> region so it is announced immediately.</li>
+    <li><strong>Color contrast:</strong> Yellow (#fcd515) bubble text (#3f3e3d) achieves 7.3:1 contrast ratio — passes WCAG AA and AAA. Red error text (#f93838) on white passes AA at body sizes above 14 px.</li>
+  </ul>
+
+  <div class="custom-block warning">
+    <p class="custom-block-title">WARNING — Do Not Detach</p>
+    <p>Do not detach the <code>ADK / Chat / Chat Input</code> or <code>ADK / Chat / Response Chat Row</code> symbols in Figma. Token bindings are maintained at the symbol level. Detached instances will not receive theme or token updates.</p>
+  </div>
+
+
+  <!-- ─────────────────────────────
+       12. SPECS — SUB-COMPONENT STATES
+  ───────────────────────────── -->
+  <h2 id="sub-component-states">Specs — Sub-component States <a class="header-anchor" href="#sub-component-states">​</a></h2>
+
+  <h3 id="list-item-states">Chat History List Item</h3>
+  <div class="anatomy-wrap">
+    <svg viewBox="0 0 740 100" width="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Chat History List Item states: Default, Hover, Active, Disabled">
+
+      <!-- DEFAULT -->
+      <rect x="20" y="30" width="154" height="26" rx="2" fill="#ffffff" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="30" y="47" font-size="11" fill="#3f3e3d" font-family="Inter,sans-serif">What is the largest...</text>
+      <rect x="58" y="66" width="80" height="16" fill="#FF00C4" rx="0"/>
+      <text x="64" y="77" font-size="9" fill="#ffffff" font-family="Inter,sans-serif">State: Default</text>
+
+      <!-- HOVER -->
+      <rect x="200" y="30" width="154" height="26" rx="2" fill="#e7e6e6"/>
+      <text x="210" y="47" font-size="11" fill="#3f3e3d" font-family="Inter,sans-serif">What is the largest...</text>
+      <rect x="238" y="66" width="78" height="16" fill="#FF00C4" rx="0"/>
+      <text x="244" y="77" font-size="9" fill="#ffffff" font-family="Inter,sans-serif">State: Hover</text>
+
+      <!-- ACTIVE -->
+      <rect x="380" y="30" width="154" height="26" rx="2" fill="#e7e6e6" stroke="#3f3e3d" stroke-width="1"/>
+      <text x="390" y="47" font-size="11" fill="#3f3e3d" font-family="Inter,sans-serif" font-weight="600">What is the largest...</text>
+      <text x="514" y="47" font-size="9" fill="#6f6e6d" font-family="Inter,sans-serif">···</text>
+      <rect x="418" y="66" width="80" height="16" fill="#FF00C4" rx="0"/>
+      <text x="424" y="77" font-size="9" fill="#ffffff" font-family="Inter,sans-serif">State: Active</text>
+
+      <!-- DISABLED -->
+      <rect x="560" y="30" width="154" height="26" rx="2" fill="#ffffff" stroke="#e7e6e6" stroke-width="1" opacity="0.5"/>
+      <text x="570" y="47" font-size="11" fill="#cfcece" font-family="Inter,sans-serif">What is the largest...</text>
+      <rect x="598" y="66" width="82" height="16" fill="#FF00C4" rx="0"/>
+      <text x="604" y="77" font-size="9" fill="#ffffff" font-family="Inter,sans-serif">State: Disabled</text>
+
+    </svg>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>State</th><th>Trigger</th><th>Background</th><th>Text Color</th><th>Border</th><th>Overflow (···)</th></tr></thead>
+      <tbody>
+        <tr><td>Default</td><td>At rest</td><td>#ffffff</td><td>#3f3e3d</td><td>#e7e6e6 (1px)</td><td>Hidden</td></tr>
+        <tr><td>Hover</td><td><code>:hover</code></td><td>#e7e6e6</td><td>#3f3e3d</td><td>None</td><td>Hidden</td></tr>
+        <tr><td>Active</td><td>Currently selected conversation</td><td>#e7e6e6</td><td>#3f3e3d (semibold)</td><td>#3f3e3d (1px)</td><td>Visible</td></tr>
+        <tr><td>Disabled</td><td><code>.dx-state-disabled</code></td><td>#ffffff (50% opacity)</td><td>#cfcece</td><td>#e7e6e6</td><td>Hidden</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="response-states">Response Chat Row</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>State</th><th>Trigger</th><th>Surface</th><th>Text</th><th>Border</th><th>Feedback Buttons</th></tr></thead>
+      <tbody>
+        <tr><td>Default</td><td>Successful AI reply</td><td>#ffffff</td><td>#3f3e3d</td><td>#e7e6e6 dashed (bottom)</td><td>Visible (thumbs +/−)</td></tr>
+        <tr><td>Error</td><td>Generation or network failure</td><td>#ffffff</td><td>#f93838</td><td>#f93838 (1px, left accent)</td><td>Hidden</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="input-states">Chat Input</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>State</th><th>Trigger</th><th>Text Area Border</th><th>Send Button</th><th>Placeholder</th></tr></thead>
+      <tbody>
+        <tr><td>Default (empty)</td><td>No text in textarea</td><td>#e7e6e6</td><td>Ghost / transparent</td><td>#cfcece "Ask me anything…"</td></tr>
+        <tr><td>Active (typing)</td><td>User is typing</td><td>#3f3e3d (strong)</td><td>Primary #fcd515 fill</td><td>Replaced by user text</td></tr>
+        <tr><td>Sending</td><td>Submit in-flight</td><td>#e7e6e6</td><td>Disabled / spinner</td><td>Input locked</td></tr>
+        <tr><td>Disabled</td><td>Response loading or chat locked</td><td>#e7e6e6 (muted)</td><td>#cfcece fill</td><td>#e7e6e6</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- ─────────────────────────────
+       14. RESPONSIVE VS FULL-SCREEN
+  ───────────────────────────── -->
+  <h2 id="layout-modes">Responsive vs Full-Screen Layout <a class="header-anchor" href="#layout-modes">​</a></h2>
+
+  <p>Chat Components ship in two layout modes that share the same sub-components but differ in container width, sidebar visibility, and headline treatment.</p>
+
+  <div class="anatomy-wrap">
+    <svg viewBox="0 0 740 220" width="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Responsive (328px panel) vs Full Screen (1728px with 276px sidebar)">
+
+      <!-- RESPONSIVE layout -->
+      <rect x="20" y="20" width="240" height="180" rx="4" fill="#ffffff" stroke="#e7e6e6" stroke-width="1"/>
+      <!-- Header -->
+      <rect x="20" y="20" width="240" height="32" rx="4" fill="#3f3e3d"/>
+      <text x="30" y="41" font-size="11" fill="#ffffff" font-family="Inter,sans-serif" font-weight="600">Chat Header</text>
+      <!-- Major Tom avatar small -->
+      <circle cx="80" cy="100" r="24" fill="#fcd515"/>
+      <text x="68" y="105" font-size="10" fill="#3f3e3d" font-family="Inter,sans-serif">Major Tom</text>
+      <!-- Headline small -->
+      <text x="115" y="90" font-size="9" fill="#3f3e3d" font-family="Inter,sans-serif" font-weight="700">HELLO. WHAT</text>
+      <text x="115" y="102" font-size="9" fill="#3f3e3d" font-family="Inter,sans-serif" font-weight="700">ARE YOU</text>
+      <text x="115" y="114" font-size="9" fill="#3f3e3d" font-family="Inter,sans-serif" font-weight="700">WORKING ON?</text>
+      <!-- Input -->
+      <rect x="30" y="152" width="200" height="32" rx="2" fill="#f2f2f2" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="40" y="171" font-size="9" fill="#cfcece" font-family="Inter,sans-serif">Ask me anything...</text>
+      <!-- Label -->
+      <rect x="70" y="210" width="100" height="16" fill="#FF00C4" rx="0"/>
+      <text x="76" y="221" font-size="9" fill="#ffffff" font-family="Inter,sans-serif">Responsive (328 px)</text>
+
+      <!-- FULL SCREEN layout -->
+      <rect x="300" y="20" width="420" height="180" rx="4" fill="#ffffff" stroke="#e7e6e6" stroke-width="1"/>
+      <!-- Sidebar -->
+      <rect x="300" y="20" width="90" height="180" rx="4" fill="#f6f6f7" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="310" y="38" font-size="9" fill="#6f6e6d" font-family="Inter,sans-serif">Assistant</text>
+      <text x="310" y="54" font-size="8" fill="#3f3e3d" font-family="Inter,sans-serif">Last 7 Days</text>
+      <rect x="310" y="60" width="70" height="14" rx="2" fill="#e7e6e6"/>
+      <text x="314" y="71" font-size="7" fill="#3f3e3d" font-family="Inter,sans-serif">Chat history item</text>
+      <rect x="310" y="78" width="70" height="14" rx="2" fill="#ffffff" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="314" y="89" font-size="7" fill="#3f3e3d" font-family="Inter,sans-serif">Chat history item</text>
+      <!-- Chat container -->
+      <rect x="390" y="20" width="330" height="32" rx="4" fill="#3f3e3d"/>
+      <text x="400" y="41" font-size="11" fill="#ffffff" font-family="Inter,sans-serif" font-weight="600">Chat Header (full width)</text>
+      <!-- Major Tom large -->
+      <circle cx="440" cy="110" r="28" fill="#fcd515"/>
+      <text x="428" y="115" font-size="10" fill="#3f3e3d" font-family="Inter,sans-serif">Major Tom</text>
+      <!-- Headline large -->
+      <text x="480" y="98" font-size="11" fill="#3f3e3d" font-family="Inter,sans-serif" font-weight="700">HELLO. WHAT ARE YOU WORKING ON?</text>
+      <text x="480" y="114" font-size="9" fill="#6f6e6d" font-family="Inter,sans-serif">Ask us how to use App Composer...</text>
+      <!-- Input wide -->
+      <rect x="400" y="152" width="300" height="32" rx="2" fill="#f2f2f2" stroke="#e7e6e6" stroke-width="1"/>
+      <text x="414" y="171" font-size="9" fill="#cfcece" font-family="Inter,sans-serif">Ask me anything...</text>
+      <!-- Label -->
+      <rect x="430" y="210" width="110" height="16" fill="#FF00C4" rx="0"/>
+      <text x="436" y="221" font-size="9" fill="#ffffff" font-family="Inter,sans-serif">Full Screen (868 px)</text>
+
+    </svg>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Property</th><th>Responsive</th><th>Full Screen</th></tr></thead>
+      <tbody>
+        <tr><td>Container width</td><td>328 px</td><td>868 px (content) + 276 px (sidebar) = 1356 px total</td></tr>
+        <tr><td>Sidebar (chat history)</td><td>Hidden — accessed via Chat Header overflow</td><td>Always visible left column, 276 px</td></tr>
+        <tr><td>New Chat headline</td><td>Two-line compact: "HELLO. WHAT ARE YOU / WORKING ON?"</td><td>Single-line large: "HELLO. WHAT ARE YOU WORKING ON?"</td></tr>
+        <tr><td>Avatar (Major Tom)</td><td>~48 px circle</td><td>74 px circle</td></tr>
+        <tr><td>Chat Input width</td><td>324 px</td><td>868 px</td></tr>
+        <tr><td>Response Chat Row width</td><td>328 px</td><td>868 px</td></tr>
+        <tr><td>Suggested Prompts</td><td>Stacked vertically, 161 px wide chips</td><td>Horizontal row, 161–284 px wide chips</td></tr>
+        <tr><td>Breakpoint trigger</td><td>&lt; 1024 px (embedded drawer / mobile)</td><td>≥ 1024 px (desktop full-page)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- ─────────────────────────────
+       16. CHATBOT CHARACTER (MAJOR TOM)
+  ───────────────────────────── -->
+  <h2 id="major-tom">Chatbot Character — Major Tom <a class="header-anchor" href="#major-tom">​</a></h2>
+
+  <p>Major Tom is the branded AI personality avatar for the GE Edge One assistant. It appears in the <strong>New Chat</strong> and <strong>Chat Intro</strong> states as the AI's identity marker.</p>
+
+  <div class="anatomy-wrap">
+    <svg viewBox="0 0 740 260" width="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Major Tom avatar anatomy">
+
+      <!-- ── Avatar outer circle (brand yellow) ── -->
+      <circle cx="370" cy="130" r="74" fill="#fcd515"/>
+
+      <!-- ── Suit body / torso ── -->
+      <ellipse cx="370" cy="172" rx="42" ry="36" fill="#e8b800"/>
+      <!-- Suit chest highlight -->
+      <ellipse cx="370" cy="168" rx="32" ry="26" fill="#f5c900" opacity="0.6"/>
+      <!-- Suit collar ring -->
+      <ellipse cx="370" cy="136" rx="28" ry="10" fill="#d4a500"/>
+      <ellipse cx="370" cy="134" rx="24" ry="8" fill="#e8b800"/>
+
+      <!-- ── Helmet outer shell ── -->
+      <circle cx="370" cy="116" r="38" fill="#c8960a"/>
+      <circle cx="370" cy="114" r="36" fill="#d4a200"/>
+
+      <!-- ── Visor (dark face shield) ── -->
+      <ellipse cx="370" cy="114" rx="26" ry="24" fill="#1a1510"/>
+      <!-- Visor inner depth -->
+      <ellipse cx="370" cy="115" rx="22" ry="20" fill="#0f0c08"/>
+      <!-- Visor reflection — top-left highlight -->
+      <ellipse cx="356" cy="103" rx="7" ry="5" fill="#ffffff" opacity="0.18" transform="rotate(-30 356 103)"/>
+      <!-- Visor reflection — small glint -->
+      <ellipse cx="349" cy="99" rx="3" ry="2" fill="#ffffff" opacity="0.35" transform="rotate(-30 349 99)"/>
+
+      <!-- ── Helmet rim detail ── -->
+      <path d="M344 136 Q370 148 396 136" stroke="#b88900" stroke-width="2" fill="none"/>
+
+      <!-- ── Suit shoulder/arm nubs ── -->
+      <ellipse cx="330" cy="150" rx="12" ry="8" fill="#c8960a"/>
+      <ellipse cx="410" cy="150" rx="12" ry="8" fill="#c8960a"/>
+
+      <!-- ── Suit centre badge ── -->
+      <rect x="361" y="160" width="18" height="12" rx="2" fill="#b88900"/>
+      <rect x="363" y="162" width="14" height="8" rx="1" fill="#fcd515" opacity="0.7"/>
+
+      <!-- ── A: Outer Circle — tag LEFT ── -->
+      <rect x="0" y="118" width="104" height="28" fill="#FF00C4" rx="0"/>
+      <text x="8" y="128" font-size="10" fill="#ffffff" font-family="Inter,sans-serif" font-weight="400">A: Outer Circle</text>
+      <text x="8" y="140" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">Brand yellow #fcd515 · r=74</text>
+      <line x1="104" y1="130" x2="296" y2="130" stroke="#FF00C4" stroke-width="1"/>
+
+      <!-- ── B: Visor — tag ABOVE ── -->
+      <rect x="298" y="20" width="144" height="28" fill="#FF00C4" rx="0"/>
+      <text x="306" y="30" font-size="10" fill="#ffffff" font-family="Inter,sans-serif" font-weight="400">B: Visor / Face Shield</text>
+      <text x="306" y="42" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">Dark fill #1a1510 · rx=26 ry=24</text>
+      <line x1="370" y1="48" x2="370" y2="90" stroke="#FF00C4" stroke-width="1"/>
+
+      <!-- ── C: Helmet Shell — tag RIGHT ── -->
+      <line x1="406" y1="114" x2="460" y2="114" stroke="#FF00C4" stroke-width="1"/>
+      <rect x="460" y="100" width="120" height="28" fill="#FF00C4" rx="0"/>
+      <text x="468" y="110" font-size="10" fill="#ffffff" font-family="Inter,sans-serif" font-weight="400">C: Helmet Shell</text>
+      <text x="468" y="122" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">Amber tones · r=38</text>
+
+      <!-- ── D: Suit Body — tag BELOW ── -->
+      <line x1="370" y1="204" x2="370" y2="228" stroke="#FF00C4" stroke-width="1"/>
+      <rect x="286" y="228" width="168" height="28" fill="#FF00C4" rx="0"/>
+      <text x="294" y="238" font-size="10" fill="#ffffff" font-family="Inter,sans-serif" font-weight="400">D: Suit Body / Torso</text>
+      <text x="294" y="250" font-size="9" fill="rgba(255,255,255,0.85)" font-family="Inter,sans-serif">Darker yellow variant of brand fill</text>
+
+    </svg>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Property</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Figma component name</td><td><code>ADK / Chat / Major Tom</code></td></tr>
+        <tr><td>Node ID</td><td><code>21908:2510</code></td></tr>
+        <tr><td>Dimensions</td><td>74×74 px (circle)</td></tr>
+        <tr><td>Background fill</td><td><code>Colors/Brand/Brand 100</code> → #fcd515</td></tr>
+        <tr><td>Used in</td><td>New Chat (Responsive + Full Screen), Chat Intro (Responsive + Full Screen)</td></tr>
+        <tr><td>Do not use in</td><td>Individual conversation message rows — no avatar in the message thread</td></tr>
+        <tr><td>Alt text</td><td>"Germanedge GPT assistant avatar"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ul>
+    <li>Major Tom is a <strong>fixed, non-customisable</strong> brand asset. Do not replace it with a generic robot icon or a company logo.</li>
+    <li>In responsive layouts the avatar sits <strong>left of the headline</strong> on the New Chat screen. In full-screen it sits <strong>above the headline</strong>.</li>
+    <li>The avatar must not appear inside the message thread (conversation scroll area) — it is solely an onboarding/intro element.</li>
+    <li>Always wrap the avatar in an <code>&lt;img alt="Germanedge GPT assistant avatar"&gt;</code> or equivalent ARIA-labelled container.</li>
+  </ul>
+
+  <div class="custom-block tip">
+    <p class="custom-block-title">TIP</p>
+    <p>When embedding the <strong>New Chat</strong> component in a responsive drawer (&lt; 1024 px), use <code>Type=Responsive</code> (328×182 px) not <code>Type=Full Screen</code>. The Full Screen variant's large bold headline will overflow at narrow widths.</p>
+  </div>
+
+
+
+</div>
+</div>
 </body>
 </html>

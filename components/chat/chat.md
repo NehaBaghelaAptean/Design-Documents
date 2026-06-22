@@ -1,373 +1,211 @@
----
-component: Chat
-id: chat
-version: 0.1.0
-status: draft
-source-library: DevExtreme dxChat
-source-url: https://js.devexpress.com/jQuery/Documentation/ApiReference/UI_Components/dxChat/
-figma-file: yck1tcUXgdQ5aYX6iUAwrO
-figma-node: 22619-2
-figma-page: "ADK / Chat"
-figma-collection: COMPONENTS
-prototype: components/chat/chat.html
-spec: components/chat/chat.md
-modes:
-  light: ADK
-  dark: TDK
-last-updated: 2026-05-29
----
+# Chat Components
 
-# Chat
-
-**Status:** Draft · **Modes:** ADK (Light) + TDK (Dark) · **Library:** DevExtreme dxChat  
-**Prototype:** `components/chat/chat.html` · **Figma:** [ADK / Chat](https://www.figma.com/design/yck1tcUXgdQ5aYX6iUAwrO/GE---Astronaut-Design-System?node-id=22619-2)
+> **Source:** GE Astronaut Design System · [Figma node 21855-13615](https://www.figma.com/design/yck1tcUXgdQ5aYX6iUAwrO/GE---Astronaut-Design-System?node-id=21855-13615)  
+> **DevExtreme:** `dx-chat`  
+> **Last updated:** June 2026
 
 ---
 
-## Who reads what
+## Overview
 
-| Section | Designer | Front End | Product | Agent |
-|---|:---:|:---:|:---:|:---:|
-| States | ✓ | ✓ | ✓ | ✓ |
-| Color Tokens | ✓ | ✓ | — | ✓ |
-| Dimension Tokens | — | ✓ | — | ✓ |
-| HTML Structure | — | ✓ | — | ✓ |
-| Variable Architecture | — | ✓ | — | ✓ |
-| Acceptance Criteria — Visual | ✓ | — | ✓ | ✓ |
-| Acceptance Criteria — Functional | — | ✓ | ✓ | ✓ |
-| Acceptance Criteria — Figma Binding | ✓ | — | — | ✓ |
-| Open Questions | ✓ | ✓ | ✓ | ✓ |
+- The **Chat Components** suite (ID 7.14) provides a complete set of ADK building blocks for AI-assistant chat interfaces within the GE Edge One / App Composer platform.
+- Built on `dx-chat` (DevExtreme), the system uses the GE Astronaut ADK light-theme token set with a branded yellow accent (`#fcd515`) and the Germanedge Sans Condensed type family.
+- The suite covers eleven named sub-components: **Chat Bubble**, **Chat Row**, **Time Stamp**, **Response Chat Row**, **Chat Input**, **Suggested Prompt**, **Chat History**, **Chat History List Item**, **Chat Search Results**, **New Chat** (intro screen), and **Chat Intro**.
+- A standalone **Chatbot Character** (Major Tom astronaut avatar) provides a consistent AI personality marker used across the New Chat and Chat Intro surfaces.
+- Layouts come in two modes: **Responsive** (328 px panel, suitable for embedded side drawers) and **Full Screen** (868 px content area with a 276 px sidebar).
+- Use when a product requires a persistent, conversational AI assistant for guided workflows, search augmentation, or contextual help within the Edge One shell.
 
 ---
 
-## States
+## Specs
 
-Each state maps to a CSS trigger and a Figma variant property. Both must be kept in sync.
+### Tokens
 
-| id | Label | CSS Trigger | Figma Variant | Notes |
-|---|---|---|---|---|
-| `default-empty` | Default — Empty | base styles, no messages | State=Default, Messages=Empty | Empty-state placeholder icon and text |
-| `default-messages` | Default — With Messages | messages present in `.dx-chat-messagelist` | State=Default, Messages=Filled | Received (left) and sent (right) bubbles visible |
-| `hover` | Hover | `.dx-state-hover` on root; `:hover` on sub-elements | State=Hover | Applied to send button and any message-action buttons |
-| `focus` | Focus | `.dx-state-focused` on root; `:focus-visible` on textarea | State=Focus | 2px dashed focus ring on message input textarea |
-| `active` | Active (Sending) | `.dx-state-active` on root during async; `chat-disabled` class on container | State=Active | Muted/locked while message is in flight |
-| `disabled` | Disabled | `.dx-state-disabled` on root `.dx-chat` | State=Disabled | Full component disabled; all interaction blocked |
-
-**Out of scope for this version:**
-- Typing indicator animation (requires live WebSocket / SSE data)
-- File upload / attachment variant (`fileUploaderOptions`)
-- Message editing and deletion (`editing` config)
-- RTL layout (`rtlEnabled: true`)
-- Custom `messageTemplate` and `emptyViewTemplate`
-- AI streaming response state (demo-specific Angular integration)
-- Mobile layout breakpoints
-
----
-
-## Color Tokens
-
-Authoritative mapping: CSS variable → where it is applied → Figma binding → resolved values in both modes.
-
-**Dark Mode column key:**
-- `cascades` — dark value arrives through the semantic token override in `html[data-theme="dark"]`. No explicit component var needed.
-- `explicit: #value` — this component var must be set directly in `html[data-theme="dark"]`. Annotated `†` in the HTML prototype.
-
-> **Figma variable status:** Figma node 22619-2 was not accessible at spec-creation time (Figma MCP not authenticated). All COMPONENTS collection paths are marked `Unknown — requires Figma inspection`. SHARED SEMANTIC paths (e.g. `Text/Default`, `Border/Focus`) are confirmed from the ADS file.
-
-### Chat Container
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-bg` | `.dx-chat → background` | Unknown — requires Figma inspection | COMPONENTS | `#ffffff` · White | `#31313b` · TDK 30 | cascades via `--color-surface-default` |
-| `--chat-border` | `.dx-chat → border-color` | Unknown — requires Figma inspection | COMPONENTS | `#e7e6e6` · ADK 20 | `#3c3c44` · TDK 40 | cascades via `--color-border-default` |
-
-### Message List
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-messagelist-bg` | `.dx-chat-messagelist → background` | Unknown — requires Figma inspection | COMPONENTS | `#ffffff` · White | `#31313b` · TDK 30 | cascades via `--color-surface-default` |
-
-### Received Message Bubble
-
-Messages from other users, left-aligned (`.dx-chat-messagegroup-alignment-start`).
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-bubble-received-bg` | `.dx-chat-messagegroup-alignment-start .dx-chat-messagebubble-content → background` | Unknown — requires Figma inspection | COMPONENTS | `#f2f2f2` · ADK 10 | `#24242b` · TDK 10 | cascades via `--color-theme-10` |
-| `--chat-bubble-received-text` | `.dx-chat-messagegroup-alignment-start .dx-chat-messagebubble-content → color` | Unknown — requires Figma inspection | COMPONENTS | `#3f3e3d` · ADK 80 | `#d4d4d5` · TDK 80 | cascades via `--color-text-default` |
-
-### Sent Message Bubble
-
-Messages from the current user, right-aligned (`.dx-chat-messagegroup-alignment-end`).
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-bubble-sent-bg` | `.dx-chat-messagegroup-alignment-end .dx-chat-messagebubble-content → background` | Unknown — requires Figma inspection | COMPONENTS | `#fcd515` · Brand 100 | `#ffd14a` · Brand 100 TDK | cascades via `--color-brand-default` |
-| `--chat-bubble-sent-text` | `.dx-chat-messagegroup-alignment-end .dx-chat-messagebubble-content → color` | Unknown — requires Figma inspection | COMPONENTS | `#3f3e3d` · ADK 80 | `#3f3e3d` · ADK 80 | explicit: `#3f3e3d` † |
-
-Dark mode note: sent bubble text is fixed at `#3f3e3d` in both modes to maintain contrast against the yellow bubble (`#fcd515` / `#ffd14a`). It does not inherit TDK text-default (`#d4d4d5`).
-
-### Message Metadata
-
-Avatar, sender name, and timestamp elements.
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-avatar-bg` | `.dx-chat-avatar → background` | Unknown — requires Figma inspection | COMPONENTS | `#cfcece` · ADK 30 | `#3c3c44` · TDK 40 | explicit: `#3c3c44` † |
-| `--chat-avatar-text` | `.dx-chat-avatar → color` | Unknown — requires Figma inspection | COMPONENTS | `#3f3e3d` · ADK 80 | `#d4d4d5` · TDK 80 | cascades via `--color-text-default` |
-| `--chat-username-text` | `.dx-chat-messagegroup-sender → color` | `Text/Subtle` | SHARED SEMANTIC | `#6f6e6d` · ADK 60 | `#a9a9ac` · TDK 60 | cascades via `--color-text-subtle` |
-| `--chat-timestamp-text` | `.dx-chat-messagebubble-time → color` | `Text/Subtle` | SHARED SEMANTIC | `#6f6e6d` · ADK 60 | `#a9a9ac` · TDK 60 | cascades via `--color-text-subtle` |
-
-Dark mode note: avatar uses TDK 40 (`#3c3c44`) rather than TDK 30 (`#31313b`) because TDK 30 equals `--color-surface-default` — the avatar would be invisible against the container.
-
-### Day Header
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-dayheader-text` | `.dx-chat-dayheader-text → color` | `Text/Subtle` | SHARED SEMANTIC | `#6f6e6d` · ADK 60 | `#a9a9ac` · TDK 60 | cascades via `--color-text-subtle` |
-| `--chat-dayheader-line` | `.dx-chat-dayheader::before, ::after → background` | Unknown — requires Figma inspection | COMPONENTS | `#e7e6e6` · ADK 20 | `#3c3c44` · TDK 40 | cascades via `--color-border-default` |
-
-### Message Box
-
-The input container at the bottom of the chat.
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-messagebox-bg` | `.dx-chat-messagebox → background` | Unknown — requires Figma inspection | COMPONENTS | `#ffffff` · White | `#31313b` · TDK 30 | cascades via `--color-surface-default` |
-| `--chat-messagebox-border` | `.dx-chat-messagebox → border-top-color` | Unknown — requires Figma inspection | COMPONENTS | `#cfcece` · ADK 30 | `#3c3c44` · TDK 40 | explicit: `#3c3c44` † |
-| `--chat-input-border` | `.dx-chat-messagebox-input → border-color` | Unknown — requires Figma inspection | COMPONENTS | `#cfcece` · ADK 30 | `#3c3c44` · TDK 40 | explicit: `#3c3c44` † |
-| `--chat-input-border-focus` | `.dx-chat-messagebox-input:focus → border-color` | `Border/Focus` | SHARED SEMANTIC | `#1a88b7` · ADK Inline Link | `#7c79ff` · TDK Inline Link | explicit: `#7c79ff` † |
-| `--chat-input-text` | `.dx-chat-messagebox-input → color` | `Text/Default` | SHARED SEMANTIC | `#3f3e3d` · ADK 80 | `#d4d4d5` · TDK 80 | cascades via `--color-text-default` |
-| `--chat-input-placeholder` | `.dx-chat-messagebox-input::placeholder → color` | Unknown — requires Figma inspection | SHARED SEMANTIC | `#6f6e6d` · ADK 60 | `#a9a9ac` · TDK 60 | cascades via `--color-text-subtle` |
-| `--chat-focus-ring` | `.dx-chat-messagebox-input:focus → outline-color` | `Border/Focus` | SHARED SEMANTIC | `#1a88b7` · ADK Inline Link | `#7c79ff` · TDK Inline Link | explicit: `#7c79ff` † |
-
-Dark mode note: `--chat-messagebox-border` and `--chat-input-border` use TDK 40 (`#3c3c44`) rather than TDK 30 (`#31313b`) because TDK 30 equals `--color-surface-default` — the border would be invisible.
-
-### Send Button
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-send-bg` | `.dx-chat-messagebox-button → background` | Unknown — requires Figma inspection | COMPONENTS | `#fcd515` · Brand 100 | `#ffd14a` · Brand 100 TDK | cascades via `--color-brand-default` |
-| `--chat-send-bg-hover` | `.dx-chat-messagebox-button:hover → background` | Unknown — requires Figma inspection | COMPONENTS | `#fbe67e` · Brand 40 | `#fceb98` · Brand 40 TDK | cascades via `--color-brand-hover` |
-| `--chat-send-icon` | `.dx-chat-messagebox-button svg → fill` | Unknown — requires Figma inspection | COMPONENTS | `#3f3e3d` · ADK 80 | `#3f3e3d` · ADK 80 | explicit: `#3f3e3d` † |
-
-Dark mode note: send icon fixed at `#3f3e3d` in both modes — same contrast-on-yellow pattern as `--chat-bubble-sent-text`.
-
-### Empty State
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-empty-icon` | `.dx-chat-messagelist-empty-image → color` | `Text/Disabled` | SHARED SEMANTIC | `#cfcece` · ADK 30 | `#50505d` · TDK 50 | cascades via `--color-text-disabled` |
-| `--chat-empty-text` | `.dx-chat-messagelist-empty-message → color` | `Text/Subtle` | SHARED SEMANTIC | `#6f6e6d` · ADK 60 | `#a9a9ac` · TDK 60 | cascades via `--color-text-subtle` |
-
-### Disabled State
-
-| CSS Variable | Selector → Property | Figma Variable | Collection | ADK Light | TDK Dark | Dark Mode |
-|---|---|---|---|---|---|---|
-| `--chat-disabled-input-bg` | `.dx-state-disabled .dx-chat-messagebox-input → background` | Unknown — requires Figma inspection | COMPONENTS | `#f2f2f2` · ADK 10 | `#24242b` · TDK 10 | cascades via `--color-theme-10` |
-| `--chat-disabled-input-text` | `.dx-state-disabled .dx-chat-messagebox-input → color` | `Text/Disabled` | SHARED SEMANTIC | `#cfcece` · ADK 30 | `#50505d` · TDK 50 | cascades via `--color-text-disabled` |
-| `--chat-disabled-send-bg` | `.dx-state-disabled .dx-chat-messagebox-button → background` | Unknown — requires Figma inspection | COMPONENTS | `#e7e6e6` · ADK 20 | `#292930` · TDK 20 | cascades via `--color-border-default` |
-| `--chat-disabled-send-icon` | `.dx-state-disabled .dx-chat-messagebox-button svg → fill` | `Text/Disabled` | SHARED SEMANTIC | `#cfcece` · ADK 30 | `#50505d` · TDK 50 | cascades via `--color-text-disabled` |
+| Token | Description |
+|---|---|
+| **Chat/Chat Bubble Text Default** | Message text color inside the user bubble. Value: `#3f3e3d` (ADK 80). |
+| **Chat/Corner radius/Corner radius list item** | Border radius of Chat History list items. Value: `2 px`. |
+| **Colors/Brand/Brand 100** | User bubble fill and primary action color. Value: `#fcd515` (GE Yellow). |
+| **Surface/Default** | Response bubble and container backgrounds. Value: `#ffffff`. |
+| **Input/Default BG** | Text area background in the Chat Input default state. Value: `#f2f2f2`. |
+| **Input/Default Outline** | Text area border in the Chat Input default state. Value: `#e7e6e6`. |
+| **Input/Active Text Default** | Text color when user is typing. Value: `#3f3e3d`. |
+| **Input/Active Filled Title** | Placeholder/label color when the input is active-filled. Value: `#878686` (ADK 50). |
+| **Status/Danger** | Error state color on the Response Chat Row. Value: `#f93838`. |
+| **Text/Default** | Body text across all chat surfaces. Value: `#3f3e3d`. |
+| **Text/Subtle** | Timestamps, disclaimers, secondary labels. Value: `#6f6e6d`. |
+| **Surface/Hover** | List item hover and active background. Value: `#e7e6e6`. |
+| **Buttons/Ghost/Button Default BG** | Transparent background for ghost action buttons. Value: `transparent`. |
+| **Buttons/Primary/Button Default BG** | Send button fill. Value: `#fcd515`. |
+| **Elevation/ADK Base** | Drop shadow on elevated surfaces. Value: `0 1px 4px rgba(0,0,0,0.18)`. |
 
 ---
 
-## Dimension Tokens
+### Anatomy
 
-| CSS Variable | Selector → Property | Value | Figma Variable | Notes |
-|---|---|---|---|---|
-| `--chat-height` | `.dx-chat → height` | `480px` | Unknown — requires Figma inspection | Prototype fixed height; production likely fluid |
-| `--chat-messagelist-padding-v` | `.dx-chat-messagelist → padding-top / bottom` | `16px` | `Padding/Padding-16` | SPACING semantic alias |
-| `--chat-messagelist-padding-h` | `.dx-chat-messagelist → padding-left / right` | `16px` | `Padding/Padding-16` | SPACING semantic alias |
-| `--chat-group-gap` | `.dx-chat-messagelist → gap` | `16px` | Unknown — requires Figma inspection | SPACING primitive — no semantic alias confirmed for 16px |
-| `--chat-bubble-gap` | `.dx-chat-messagegroup → gap` | `4px` | Unknown — requires Figma inspection | SPACING primitive — no semantic alias |
-| `--chat-bubble-radius` | `.dx-chat-messagebubble-content → border-radius` | `4px` | Unknown — requires Figma inspection | Assumed — matches cards/boardlets in as-built audit |
-| `--chat-bubble-padding-v` | `.dx-chat-messagebubble-content → padding-top / bottom` | `8px` | `Padding/Padding-08` | SPACING semantic alias |
-| `--chat-bubble-padding-h` | `.dx-chat-messagebubble-content → padding-left / right` | `12px` | Unknown — requires Figma inspection | SPACING primitive |
-| `--chat-avatar-size` | `.dx-chat-avatar → width, height` | `28px` | Unknown — requires Figma inspection | Estimated — not confirmed in Figma |
-| `--chat-avatar-radius` | `.dx-chat-avatar → border-radius` | `9999px` | Unknown — requires Figma inspection | Fully rounded — matches icon-only button pattern |
-| `--chat-avatar-gap` | `.dx-chat-messagegroup-info → gap` | `8px` | `Gap/Gap-08` | SPACING semantic alias |
-| `--chat-messagebox-padding-v` | `.dx-chat-messagebox → padding-top / bottom` | `12px` | Unknown — requires Figma inspection | SPACING primitive |
-| `--chat-messagebox-padding-h` | `.dx-chat-messagebox → padding-left / right` | `16px` | `Padding/Padding-16` | SPACING semantic alias |
-| `--chat-messagebox-gap` | `.dx-chat-messagebox → gap` | `8px` | `Gap/Gap-08` | SPACING semantic alias |
-| `--chat-input-min-height` | `.dx-chat-messagebox-input → min-height` | `40px` | Unknown — requires Figma inspection | Matches §row-03 (40px) row token |
-| `--chat-send-size` | `.dx-chat-messagebox-button → width, height` | `40px` | Unknown — requires Figma inspection | Matches §row-03 (40px) row token |
-| `--chat-send-radius` | `.dx-chat-messagebox-button → border-radius` | `0px` | — | Square corners — Germanedge rule for action elements |
+The Chat Row is the primary atomic unit. It composes a **Chat Bubble** (the message container) with a **Time Stamp** below-right. The Response Chat Row adds a **feedback action bar** and can enter an error state.
 
----
+**Chat Bubble (User):** Yellow rectangle (#fcd515, rx=4) containing the user's message text in `#3f3e3d`. Annotated parts: A: Message Text (body copy), B: Bubble Surface (brand fill), C: Bubble Container (rx=4, p=16).
 
-## HTML Structure
+**Chat Input:** A dark context tag pill above a light-gray text area with a circular send button to the right and a disclaimer line below. Annotated parts: D: Context Tag (dark bg, yellow text), E: Text Area (Input/Default BG), F: Send Button (ghost → primary), G: Disclaimer Text (Text/Subtle), H: Time Stamp (Body/Regular/body-00).
 
-Class names are emitted by DevExtreme at runtime. Do not invent or rename them.
-
-> **Verification needed:** Sub-element class names (`.dx-chat-avatar`, `.dx-chat-messagegroup-sender`, `.dx-chat-messagebubble-time`, `.dx-chat-dayheader`, `.dx-chat-dayheader-text`) are inferred from the DevExtreme `dx-chat-*` naming pattern. Primary container class names (`.dx-chat`, `.dx-chat-messagelist`, `.dx-chat-messagegroup-alignment-start`, `.dx-chat-messagebubble`, `.dx-chat-messagebubble-content`, `.dx-chat-messagebox`) are confirmed from demo inspection.
-
-```html
-<!-- Default — Empty -->
-<div class="dx-chat">
-  <div class="dx-chat-messagelist">
-    <div class="dx-chat-messagelist-empty">
-      <div class="dx-chat-messagelist-empty-image"><!-- SVG icon --></div>
-      <span class="dx-chat-messagelist-empty-message">No messages yet</span>
-    </div>
-  </div>
-  <div class="dx-chat-messagebox">
-    <textarea class="dx-chat-messagebox-input" placeholder="Message..." rows="1"
-              aria-label="Message input"></textarea>
-    <button class="dx-chat-messagebox-button" aria-label="Send message">
-      <!-- Send SVG icon -->
-    </button>
-  </div>
-</div>
-
-<!-- Default — With Messages -->
-<div class="dx-chat">
-  <div class="dx-chat-messagelist">
-    <!-- Day header separator -->
-    <div class="dx-chat-dayheader">
-      <span class="dx-chat-dayheader-text">Today</span>
-    </div>
-    <!-- Received message group (left-aligned: other user) -->
-    <div class="dx-chat-messagegroup dx-chat-messagegroup-alignment-start">
-      <div class="dx-chat-messagegroup-info">
-        <div class="dx-chat-avatar">AI</div>
-        <span class="dx-chat-messagegroup-sender">AI Assistant</span>
-      </div>
-      <div class="dx-chat-messagebubble">
-        <div class="dx-chat-messagebubble-content">How can I help you today?</div>
-        <span class="dx-chat-messagebubble-time">09:41</span>
-      </div>
-    </div>
-    <!-- Sent message group (right-aligned: current user) -->
-    <div class="dx-chat-messagegroup dx-chat-messagegroup-alignment-end">
-      <div class="dx-chat-messagebubble">
-        <div class="dx-chat-messagebubble-content">Can you explain how the dashboard works?</div>
-        <span class="dx-chat-messagebubble-time">09:42</span>
-      </div>
-    </div>
-  </div>
-  <div class="dx-chat-messagebox">
-    <textarea class="dx-chat-messagebox-input" placeholder="Message..." rows="1"
-              aria-label="Message input"></textarea>
-    <button class="dx-chat-messagebox-button" aria-label="Send message">
-      <!-- Send SVG icon -->
-    </button>
-  </div>
-</div>
-
-<!-- Disabled — dx-state-disabled on root, aria-disabled on interactive children -->
-<div class="dx-chat dx-state-disabled" aria-disabled="true">
-  <!-- same inner structure; JS guard prevents interaction -->
-</div>
-```
-
-**DevExtreme runtime state classes** (applied by the library at runtime):
-
-| Class | Applied to | Trigger |
-|---|---|---|
-| `.dx-state-hover` | root `.dx-chat` | Mouse enter |
-| `.dx-state-focused` | root `.dx-chat` | Keyboard focus enters component |
-| `.dx-state-active` | root `.dx-chat` | During message send / async operation |
-| `.dx-state-disabled` | root `.dx-chat` | `disabled: true` prop |
-
----
-
-## Variable Architecture
-
-Chat uses a **Tier 2 component-scoped variable exception** for elements with unique visual roles that have no direct SHARED SEMANTIC equivalent.
-
-**Tier 1 (SHARED SEMANTIC)** is used for text colors (`Text/Default`, `Text/Subtle`, `Text/Disabled`), surface (`Surface/Default`), and focus ring (`Border/Focus`). These cascade correctly between ADK and TDK.
-
-**Tier 2 (component-scoped)** is required for:
-- **Received bubble background** — a tinted surface (ADK 10 / TDK 10) that has no `Surface/` semantic equivalent. The system's `Surface/Disabled` token resolves to ADK 10 in light but TDK 40 in dark — an incorrect cascade for this role.
-- **Sent bubble background** — brand yellow applied as a message surface; semantically distinct from `Colors/Brand/Brand 100`'s primary use as a button fill.
-- **Avatar background** — neutral fill on a circular container; no `Avatar/` or `Surface/Avatar` semantic token exists yet.
-- **Message box and input borders** — ADK 30 (`#cfcece`) in light; must be explicitly TDK 40 (`#3c3c44`) in dark because TDK 30 (`#31313b`) equals `Surface/Default`, making the border invisible.
-- **Sent bubble and send icon text** — fixed at `#3f3e3d` in both modes to maintain contrast against brand yellow. Would incorrectly cascade to TDK 80 (`#d4d4d5`) without an explicit override.
-
-**Rules for this component:**
-- All `--chat-*` variables in `:root` must reference semantic tokens — no raw hex.
-- Raw hex permitted only in `html[data-theme="dark"]` for cascade failures (marked `†`).
-- If future semantic tokens are added for avatar surfaces or tinted bubble surfaces, migrate component vars to reference them.
-
----
-
-## Acceptance Criteria
-
-### Visual (Designer · Agent)
-
-Verify against `components/chat/chat.html`. Toggle dark mode with the button in the prototype header.
-
-**Light mode (ADK):**
-- [ ] Container: white `#ffffff` background, `#e7e6e6` border
-- [ ] Received bubbles: `#f2f2f2` (ADK 10) background, `#3f3e3d` text, 4px border-radius
-- [ ] Sent bubbles: `#fcd515` (Brand 100) background, `#3f3e3d` text (dark on yellow), 4px border-radius
-- [ ] Avatar: `#cfcece` circle (28px, fully rounded), `#3f3e3d` initials
-- [ ] Username and timestamp: `#6f6e6d` (ADK 60), Inter Tight 12px/16px
-- [ ] Day header: `#6f6e6d` text centered, `#e7e6e6` horizontal rule lines
-- [ ] Message input: white background, `#cfcece` border (1px solid), `#3f3e3d` text, Inter Tight 14px/18px
-- [ ] Input placeholder: `#6f6e6d` (ADK 60)
-- [ ] Send button: `#fcd515` background (40×40px, 0px radius), `#3f3e3d` send icon
-- [ ] Send button hover: `#fbe67e` (ADK Brand 40)
-- [ ] Focus: 2px dashed `#1a88b7` ring on input textarea at element edge (no offset); border changes to `#1a88b7`
-- [ ] Disabled: list area at 40% opacity; input bg `#f2f2f2`, text `#cfcece`, `cursor: not-allowed`; send bg `#e7e6e6`, icon `#cfcece`
-
-**Dark mode (TDK):**
-- [ ] Container: `#31313b` background, `#3c3c44` border
-- [ ] Received bubbles: `#24242b` (TDK 10), `#d4d4d5` text
-- [ ] Sent bubbles: `#ffd14a` (Brand 100 TDK), `#3f3e3d` text (forced, does not cascade to TDK 80)
-- [ ] Avatar: `#3c3c44` (TDK 40) — not TDK 30 which matches surface-default
-- [ ] Username, timestamp: `#a9a9ac` (TDK 60)
-- [ ] Day header: `#a9a9ac` text, `#3c3c44` lines
-- [ ] Message input: `#31313b` background, `#3c3c44` border (explicit †)
-- [ ] Input placeholder: `#a9a9ac` (TDK 60)
-- [ ] Send button: `#ffd14a` background, `#3f3e3d` icon (explicit †)
-- [ ] Focus ring: 2px dashed `#7c79ff` (explicit †)
-- [ ] Page background: `#202026`; container: `#31313b`
-
-### Functional (Front End · Agent)
-
-- [ ] Message input textarea focusable via Tab key
-- [ ] Shift+Enter creates a newline; Enter (alone) submits the message (DevExtreme default)
-- [ ] Send button triggers `onMessageEntered` event
-- [ ] `.dx-state-disabled` on root blocks all keyboard and pointer events via JS guard
-- [ ] `cursor: not-allowed` visible on hover over any disabled element; no `pointer-events: none` on child elements
-- [ ] Message list scrolls independently when content overflows container height
-- [ ] Received messages render left-aligned; sent messages render right-aligned
-- [ ] Day headers are full-width separators with centered date text
-
-**Spacing verification:**
-- [ ] Message list: 16px padding all sides
-- [ ] Gap between message groups: 16px
-- [ ] Bubble padding: 8px vertical, 12px horizontal
-- [ ] Message box: 12px vertical, 16px horizontal padding
-- [ ] Avatar-to-sender-name gap: 8px
-- [ ] Message box to send button gap: 8px
-
-### Figma Binding (Designer · Agent)
-
-- [ ] All `Unknown — requires Figma inspection` entries resolved with confirmed Figma variable paths from `get_variable_defs(yck1tcUXgdQ5aYX6iUAwrO, 22619:2)`
-- [ ] All color fills in Figma frames bound to Figma variables — no unbound hex
-- [ ] COMPONENTS collection variables exist for bubble backgrounds, avatar, and message box border
-- [ ] SHARED SEMANTIC used for `Text/Default`, `Text/Subtle`, `Text/Disabled`, and `Border/Focus`
-- [ ] Both ADK and TDK mode values set on every COMPONENTS variable
-- [ ] Sent bubble text (`#3f3e3d`) and send icon (`#3f3e3d`) confirmed intentional in both modes
-- [ ] `Border/Focus` confirmed as `#1a88b7` ADK / `#7c79ff` TDK
-
----
-
-## Open Questions
-
-| # | Question | Owner | Status |
+| Part | Name | Layer / Token | Description |
 |---|---|---|---|
-| 1 | Sent bubble color — brand yellow assumed (`#fcd515` / `#ffd14a`); confirm this matches Figma node 22619-2 | Design | Open |
-| 2 | All Figma variable paths — 18 of 24 color tokens are `Unknown`. Requires `get_variable_defs(yck1tcUXgdQ5aYX6iUAwrO, 22619:2)` call when Figma MCP is authenticated | Design / Agent | Open |
-| 3 | Sub-element class names — `.dx-chat-avatar`, `.dx-chat-messagegroup-sender`, `.dx-chat-messagebubble-time`, `.dx-chat-dayheader`, `.dx-chat-dayheader-text` are inferred; verify against rendered DevExtreme DOM | Front End | Open |
-| 4 | Chat height — 480px used in prototype; production likely fluid or fill-container. Confirm expected sizing behavior | Product / Front End | Open |
-| 5 | Avatar size — 28px estimated; confirm from Figma frame metadata (`get_metadata`) | Design | Open |
-| 6 | Bubble border radius — 4px assumed (matches cards/boardlets in as-built audit); confirm from Figma node | Design | Open |
-| 7 | Group gap (16px) — no confirmed SPACING semantic alias for 16px gap; using primitive. Does `Gap/Gap-16` exist in the SPACING collection? | Design | Open |
-| 8 | Message box vertical padding (12px) — no confirmed `Padding/Padding-12` semantic alias; using primitive | Design | Open |
-| 9 | Bubble horizontal padding (12px) — no confirmed semantic alias; using primitive | Design | Open |
-| 10 | Hover state on message action buttons (copy, regenerate) — in scope for this version or deferred to separate spec? | Product | Open |
-| 11 | Typing indicator — currently out of scope. When needed, define as a variant with dot animation tokens and separate sub-element spec | Design | Deferred |
-| 12 | `--color-text-subtle` TDK value — inspire-core says `#a9a9ac` (TDK 60); slider.html sets `#bcbcbe` (TDK 70). This spec uses `#a9a9ac` per inspire-core. Confirm correct TDK value | Design | Open |
+| A | Message Text | `Chat/Chat Bubble Text Default` | User-typed message body. GermanedgeSansCn, 14px, color #3f3e3d. |
+| B | Bubble Surface | `Colors/Brand/Brand 100` | Yellow fill (#fcd515) distinguishes the user's message from assistant responses. |
+| C | Bubble Container | `ADK / Chat / Chat Bubble` | Wrapper with rx=4, padding 16px. Width adapts to text up to a max-width. |
+| D | Context Tag | `Tags/Tag Default BG` (#3f3e3d) | Labels the assistant identity (e.g. "Germanedge GPT") above the text area. Text: #fcd515. |
+| E | Text Area | `Input/Default BG` | Multi-line input for user messages. Background #f2f2f2, border #e7e6e6, rx=2. |
+| F | Send Button | `Buttons/Primary` | Circular ghost button (default) that becomes primary-filled when text is present. |
+| G | Disclaimer | `Text/Subtle` | "AI can make mistakes…" notice. GermanedgeSansCn, 10px, color #6f6e6d. |
+| H | Time Stamp | `Body/Regular/body-00` | Displayed bottom-right of each message row. GermanedgeSansCn, 10px, color #6f6e6d. |
+
+---
+
+### Structure
+
+The Chat page layout follows a two-column shell in full-screen mode and a single-column stack in responsive mode.
+
+- **Navigation Bar** (`ADK / Navigation bar`) — top, full width, 72 px tall.
+- **Chat Sidebar** — 276 px wide column; contains the "Assistant" headline, horizontal rules, navigation links, a grouped chat-history scroll list, and an "All Chats" link.
+- **Chat Container** — remaining width (1356 px in full screen); contains:
+  - **Chat Header** — 60 px, houses the conversation title and overflow actions.
+  - **Conversation Scroll Area** — vertically scrollable list of `Chat Row` and `Response Chat Row` instances.
+  - **Input and Warning Zone** — fixed to the bottom; from top: up to 3 `Suggested Prompt` chips, then the `Chat Input` block.
+- **Chat History Sidebar** (in History/Search mode) — replaces the conversation area with a headline, a search input, and a grouped list of `Chat Search Results` and conflict cards.
+
+---
+
+### Styling
+
+Default and Disabled states compared across the primary sub-components.
+
+| State | Context Tag | Text Area BG | Text Area Border | Send Button | Text Color |
+|---|---|---|---|---|---|
+| Default (empty) | #3f3e3d fill, #fcd515 text | #f2f2f2 | #e7e6e6 | Ghost (transparent / border #e7e6e6) | Placeholder #cfcece |
+| Active (typing) | #3f3e3d fill, #fcd515 text | #f2f2f2 | #3f3e3d (strong) | Primary (#fcd515 fill) | #3f3e3d |
+| Disabled | #cfcece fill, #ffffff text | #f2f2f2 (50% opacity) | #e7e6e6 | #f2f2f2 fill, icon #cfcece | #cfcece (all) |
+| Response — Default | — | #ffffff | #e7e6e6 | — | #3f3e3d |
+| Response — Error | — | #ffffff | #f93838 (1px) | — | #f93838 (error text) |
+
+---
+
+## Guidelines
+
+### Usage
+
+- Use the **Chat Components suite** when a product area requires a persistent AI assistant — not for simple FAQ modals or one-off tooltip interactions.
+- Always open the chat experience with the **New Chat / Chat Intro** state so users understand who they are talking to and what the assistant can do.
+- Surface 1–3 **Suggested Prompts** contextually relevant to the current workflow; do not show prompts that are too generic ("Tell me more").
+- Display the **Context Tag** ("Germanedge GPT") persistently above the input to maintain AI identity clarity — do not remove it even in compact layouts.
+- Keep the **Disclaimer** visible at all times. Do not truncate or hide it; it is a required legal element.
+- Place **Chat History** in the sidebar (full-screen) or in a secondary panel (responsive); do not mix it into the active conversation scroll area.
+- Use **feedback buttons** (thumbs up/down) on every Response Chat Row so users can signal quality — wire them to the feedback collection endpoint.
+- Limit the Response Chat Row error state to genuine API/generation failures. Do not use it for validation errors on the input.
+
+---
+
+### When to Use / When Not to Use
+
+- ✅ The product needs a persistent, multi-turn AI assistant integrated into a workflow screen.
+- ✅ Users need to ask contextual questions about the data or actions visible on the current page.
+- ✅ A searchable history of past AI sessions has value for repeat users (e.g. support or configuration workflows).
+- ✅ The team has a live `dxChat` backend with streaming or polling for assistant replies.
+- ❌ You only need a single-question FAQ widget — use a Tooltip or Modal instead.
+- ❌ The assistant is purely decorative or informational with no actual LLM backing — do not create the expectation of a chat interaction.
+- ❌ The feature must fit in fewer than 360 px of horizontal space — the responsive Chat Input still requires 324 px minimum.
+- ❌ The product already has a Floating Action Button for AI help; avoid placing two concurrent chat entry points on the same screen.
+
+---
+
+## Accessibility
+
+> **TIP:** The `dxChat` widget ships with built-in ARIA live region support. Always configure `aria-label` on the root element and set the message list region to `role="log"` so screen readers announce new messages automatically.
+
+- **ARIA roles:** The conversation container must use `role="log"` with `aria-live="polite"`. Incoming assistant messages should be appended to this region so assistive technology announces them without interrupting the user.
+- **Chat Input:** The text area must have a visible `<label>` or an `aria-label` attribute (e.g. "Message Germanedge GPT"). Do not rely solely on the placeholder text.
+- **Send Button:** Must have an accessible name via `aria-label="Send message"` since it uses only an icon glyph.
+- **Suggested Prompts:** Each chip must be a `<button>` element. Announce the full prompt text as the button label, not just "Prompt 1".
+- **Feedback Buttons:** Label each as "Thumbs up — helpful" and "Thumbs down — not helpful". Toggle state should update `aria-pressed`.
+- **Keyboard navigation:** Tab moves through: Text Area → Send Button → Suggested Prompt chips → Chat History list items. Arrow keys scroll the conversation. Enter submits the input when focus is on Send.
+- **Focus ring:** Use a 2 px dashed outline in `#1a88b7` (ADK Inline Link) on all interactive elements. Do not suppress `:focus-visible` styling.
+- **Touch targets:** All interactive elements must be at minimum 44×44 px in touch contexts, even if visually smaller.
+- **Error state:** When the Response Chat Row enters the error state, the error text must be wrapped in an `aria-live="assertive"` region so it is announced immediately.
+- **Color contrast:** Yellow (#fcd515) bubble text (#3f3e3d) achieves 7.3:1 — passes WCAG AA and AAA. Red error text (#f93838) on white passes AA at body sizes above 14 px.
+
+> **WARNING — Do Not Detach:** Do not detach the `ADK / Chat / Chat Input` or `ADK / Chat / Response Chat Row` symbols in Figma. Token bindings are maintained at the symbol level. Detached instances will not receive theme or token updates.
+
+---
+
+## Specs — Sub-component States
+
+### Chat History List Item
+
+The list item shows four interaction states. All share the 244×26 px container with `rx=2`.
+
+| State | Trigger | Background | Text Color | Border | Overflow (···) |
+|---|---|---|---|---|---|
+| Default | At rest | #ffffff | #3f3e3d | #e7e6e6 (1px) | Hidden |
+| Hover | `:hover` | #e7e6e6 | #3f3e3d | None | Hidden |
+| Active | Currently selected conversation | #e7e6e6 | #3f3e3d (semibold) | #3f3e3d (1px) | Visible |
+| Disabled | `.dx-state-disabled` | #ffffff (50% opacity) | #cfcece | #e7e6e6 | Hidden |
+
+### Response Chat Row
+
+| State | Trigger | Surface | Text | Border | Feedback Buttons |
+|---|---|---|---|---|---|
+| Default | Successful AI reply | #ffffff | #3f3e3d | #e7e6e6 dashed (bottom) | Visible (thumbs +/−) |
+| Error | Generation or network failure | #ffffff | #f93838 | #f93838 (1px, left accent) | Hidden |
+
+### Chat Input
+
+| State | Trigger | Text Area Border | Send Button | Placeholder |
+|---|---|---|---|---|
+| Default (empty) | No text in textarea | #e7e6e6 | Ghost / transparent | #cfcece "Ask me anything…" |
+| Active (typing) | User is typing | #3f3e3d (strong) | Primary #fcd515 fill | Replaced by user text |
+| Sending | Submit in-flight | #e7e6e6 | Disabled / spinner | Input locked |
+| Disabled | Response loading or chat locked | #e7e6e6 (muted) | #cfcece fill | #e7e6e6 |
+
+---
+
+## Responsive vs Full-Screen Layout
+
+Chat Components ship in two layout modes that share the same sub-components but differ in container width, sidebar visibility, and headline treatment.
+
+**Responsive:** Single-column panel at 328 px. Chat history is hidden behind the Chat Header overflow menu. Major Tom avatar is ~48 px. The New Chat headline wraps across two lines.
+
+**Full Screen:** Two-column shell at 1728 px total (276 px sidebar + 1356 px chat container). Chat history is always visible in the left sidebar. Major Tom avatar is 74 px. The New Chat headline is a single bold line.
+
+| Property | Responsive | Full Screen |
+|---|---|---|
+| Container width | 328 px | 868 px content + 276 px sidebar |
+| Sidebar (chat history) | Hidden — accessed via Chat Header overflow | Always visible left column, 276 px |
+| New Chat headline | Two-line compact | Single-line large |
+| Avatar (Major Tom) | ~48 px circle | 74 px circle |
+| Chat Input width | 324 px | 868 px |
+| Response Chat Row width | 328 px | 868 px |
+| Suggested Prompts | Stacked vertically, 161 px wide chips | Horizontal row, 161–284 px wide chips |
+| Breakpoint trigger | < 1024 px (embedded drawer / mobile) | ≥ 1024 px (desktop full-page) |
+
+---
+
+## Chatbot Character — Major Tom
+
+Major Tom is the branded AI personality avatar for the GE Edge One assistant. It appears in the **New Chat** and **Chat Intro** states as the AI's identity marker. The avatar is composed of four annotated parts: **A: Outer Circle** (brand yellow #fcd515, r=74) — the clipping boundary and background fill; **B: Visor / Face Shield** (dark fill #1a1510, rx=26 ry=24) — the dark face window with a subtle white reflection glint; **C: Helmet Shell** (amber tones, r=38) — the rounded helmet outer form in darker yellow variants; **D: Suit Body / Torso** (darker yellow ellipse) — the shoulder/chest area visible beneath the helmet, including a small suit badge detail.
+
+| Property | Value |
+|---|---|
+| Figma component name | `ADK / Chat / Major Tom` |
+| Node ID | `21908:2510` |
+| Dimensions | 74×74 px (circle) |
+| Background fill | `Colors/Brand/Brand 100` → #fcd515 |
+| Used in | New Chat (Responsive + Full Screen), Chat Intro (Responsive + Full Screen) |
+| Do not use in | Individual conversation message rows — no avatar in the message thread |
+| Alt text | "Germanedge GPT assistant avatar" |
+
+- Major Tom is a **fixed, non-customisable** brand asset. Do not replace it with a generic robot icon or a company logo.
+- In responsive layouts the avatar sits **left of the headline** on the New Chat screen. In full-screen it sits **above the headline**.
+- The avatar must not appear inside the message thread (conversation scroll area) — it is solely an onboarding/intro element.
+- Always wrap the avatar in `<img alt="Germanedge GPT assistant avatar">` or an equivalent ARIA-labelled container.
+
+> **TIP:** When embedding the **New Chat** component in a responsive drawer (< 1024 px), use `Type=Responsive` (328×182 px) not `Type=Full Screen`. The Full Screen variant's large bold headline will overflow at narrow widths.
